@@ -533,9 +533,9 @@
                                 <i class="fa-solid fa-key"></i>
                                 <span>เสกกุญแจ</span>
                             </button>
-                            <button onclick="adminFullHeal()" class="bouncy-btn bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-semibold py-2 px-2 rounded-xl flex items-center justify-center gap-1 cursor-pointer" title="ฟื้นเลือดเต็ม และเพิ่ม Max HP สูงสุด 8 ดวง">
+                            <button onclick="adminFullHeal()" class="bouncy-btn bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-semibold py-2 px-2 rounded-xl flex items-center justify-center gap-1 cursor-pointer" title="เพิ่มพลังชีวิตทีละ 1 ดวง (สูงสุด 8 ดวง)">
                                 <i class="fa-solid fa-heart"></i>
-                                <span>เติมเลือด/+1 HP</span>
+                                <span>เพิ่มเลือด +1</span>
                             </button>
                             <button onclick="copyArrayCode()" class="col-span-2 sm:col-span-1 bouncy-btn bg-sky-100 hover:bg-sky-200 text-sky-700 text-xs font-semibold py-2 px-2 rounded-xl flex items-center justify-center gap-1 cursor-pointer">
                                 <i class="fa-regular fa-copy"></i>
@@ -914,7 +914,7 @@
             } else {
                 regBtn.className = 'py-2 text-xs font-bold rounded-xl bg-white text-sky-600 shadow-sm transition cursor-pointer';
                 loginBtn.className = 'py-2 text-xs font-semibold rounded-xl text-slate-500 hover:text-slate-800 transition cursor-pointer';
-                submitBtn.innerHTML = `<i class="fa-solid fa-user-plus"></i><span>สมัครสมาชิกและไปต่อ</span>`;
+                submitBtn.innerHTML = `<i class="fa-solid fa-user-plus"></i><span>สมัครสมาชิก</span>`;
             }
         }
 
@@ -943,8 +943,10 @@
                 const newUser = { username, password, role: 'PLAYER', highScore: 0, wins: 0 };
                 users.push(newUser);
                 saveUsers(users);
-                loginSuccess(newUser);
-                showToast(`ยินดีต้อนรับคุณ ${username}!`);
+                switchAuthTab('login');
+                document.getElementById('authUsername').value = '';
+                document.getElementById('authPassword').value = '';
+                showToast(`สมัครสมาชิกสำเร็จ! กรุณากรอกชื่อผู้เล่นและรหัสผ่านเพื่อเข้าสู่ระบบ`);
             }
         }
 
@@ -1142,16 +1144,19 @@
 
         function adminFullHeal() {
             if (!currentUser || currentUser.role !== 'ADMIN' || isGameOver) return;
-            if (hp >= maxHp && maxHp < MAX_POSSIBLE_HP) {
+            if (hp < maxHp) {
+                hp++;
+                showToast(`Admin: เพิ่มพลังชีวิต +1 ดวง (${hp}/${maxHp})`);
+            } else if (maxHp < MAX_POSSIBLE_HP) {
                 maxHp++;
-                hp = maxHp;
-                showToast(`Admin: เพิ่มหัวใจสูงสุดเป็น ${maxHp} ดวง!`);
+                hp++;
+                showToast(`Admin: เพิ่มหัวใจสูงสุด +1 ดวง (${hp}/${maxHp})`);
             } else {
-                hp = maxHp;
-                showToast(`Admin: ฟื้นฟูพลังชีวิตเต็ม ${hp}/${maxHp} ดวง!`);
+                showToast(`พลังชีวิตเต็มสูงสุด ${MAX_POSSIBLE_HP}/${MAX_POSSIBLE_HP} ดวงแล้ว!`, 'warning');
+                return;
             }
             playSound('heart');
-            spawnFloatingText(visualPos.col, visualPos.row, `${hp}/${maxHp} ❤️`, '#ec4899');
+            spawnFloatingText(visualPos.col, visualPos.row, '+1 HP ❤️', '#ec4899');
             updateAllHUD();
         }
 
