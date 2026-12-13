@@ -1,0 +1,2385 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReaL ESCAPE me - ผจญภัยเขาวงกตแสนสนุก</title>
+    <!-- โหลด Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลด Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- โหลด Google Fonts: Kanit, Fredoka และ JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Kanit', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #dcfce7 50%, #fef9c3 100%);
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+        .font-brand {
+            font-family: 'Fredoka', 'Kanit', sans-serif;
+        }
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* สไตล์ปุ่มเด้งดึ๋งสดใสสไตล์เกมอาร์เคด */
+        .bouncy-btn {
+            transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, filter 0.14s ease;
+            box-shadow: 0 4px 0 rgba(15, 23, 42, 0.16);
+        }
+        .bouncy-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            filter: brightness(1.03);
+        }
+        .bouncy-btn:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 rgba(15, 23, 42, 0.16);
+        }
+        .bouncy-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+        /* การ์ดเลือกโหมด */
+        .mode-card {
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .mode-card:hover {
+            transform: translateY(-8px) scale(1.02);
+        }
+        /* ลวดลายก้อนเมฆลอยเบาๆ ด้านหลัง */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .float-cloud {
+            animation: floatSlow 5s ease-in-out infinite;
+        }
+        /* ตาราง Matrix ในโหมด Admin */
+        .matrix-cell {
+            transition: background-color 0.12s ease, transform 0.12s ease;
+        }
+        .matrix-cell.player-active {
+            transform: scale(1.22);
+            z-index: 15;
+            box-shadow: 0 0 8px rgba(14, 165, 233, 0.85);
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col relative selection:bg-amber-300 selection:text-slate-900">
+
+    <!-- องค์ประกอบตกแต่งพื้นหลังท้องฟ้าสดใส -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div class="absolute -top-16 -left-16 w-72 h-72 bg-sky-300/30 rounded-full blur-3xl"></div>
+        <div class="absolute top-1/3 -right-20 w-80 h-80 bg-emerald-300/30 rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-20 left-1/4 w-96 h-96 bg-amber-200/40 rounded-full blur-3xl"></div>
+        <i class="fa-solid fa-cloud text-white/70 text-7xl absolute top-12 left-[8%] float-cloud"></i>
+        <i class="fa-solid fa-cloud text-white/60 text-5xl absolute top-24 right-[12%] float-cloud" style="animation-delay: 1.8s;"></i>
+    </div>
+
+    <!-- =====================================================================
+         STEP 1: หน้าจอ LOGIN & REGISTER (เปิดเกมมาเจอเป็นหน้าแรกสุด)
+         ===================================================================== -->
+    <section id="authScreen" class="min-h-screen flex items-center justify-center p-4 relative z-10">
+        <div class="max-w-md w-full bg-white/95 backdrop-blur-xl border-2 border-sky-100 rounded-3xl p-6 sm:p-8 shadow-2xl">
+            
+            <!-- โลโก้เกม -->
+            <div class="text-center mb-6">
+                <div class="inline-flex items-center gap-2 bg-sky-50 px-3.5 py-1 rounded-full border border-sky-200 shadow-xs mb-2.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    <span class="text-[11px] font-semibold text-sky-700 tracking-wide">2D ARRAY MAZE ADVENTURE</span>
+                </div>
+                <h1 class="font-brand text-3xl sm:text-4xl font-bold text-slate-800">
+                    ReaL <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500">ESCAPE</span> me
+                </h1>
+                <p class="text-xs text-slate-500 mt-1">เข้าสู่ระบบหรือสมัครสมาชิกเพื่อเริ่มการผจญภัย</p>
+            </div>
+
+            <!-- สลับแท็บ เข้าสู่ระบบ / สมัครสมาชิก -->
+            <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-2xl mb-5">
+                <button id="tabLoginBtn" onclick="switchAuthTab('login')" class="py-2 text-xs font-bold rounded-xl bg-white text-sky-600 shadow-sm transition cursor-pointer">
+                    เข้าสู่ระบบ (Login)
+                </button>
+                <button id="tabRegisterBtn" onclick="switchAuthTab('register')" class="py-2 text-xs font-semibold rounded-xl text-slate-500 hover:text-slate-800 transition cursor-pointer">
+                    สมัครสมาชิกใหม่
+                </button>
+            </div>
+
+            <!-- ฟอร์มกรอกข้อมูล -->
+            <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อผู้เล่น (Username)</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sky-500 text-sm">
+                            <i class="fa-solid fa-user"></i>
+                        </span>
+                        <input id="authUsername" type="text" required placeholder="กรอกชื่อผู้เล่น..." class="w-full bg-slate-50 border-2 border-slate-200 focus:border-sky-400 focus:bg-white rounded-2xl pl-10 pr-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่าน (Password)</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sky-500 text-sm">
+                            <i class="fa-solid fa-lock"></i>
+                        </span>
+                        <input id="authPassword" type="password" required placeholder="กรอกรหัสผ่าน..." class="w-full bg-slate-50 border-2 border-slate-200 focus:border-sky-400 focus:bg-white rounded-2xl pl-10 pr-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none transition">
+                    </div>
+                </div>
+
+                <div id="authErrorMsg" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 px-3 py-2 rounded-xl flex items-center gap-2">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span id="authErrorText">ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง</span>
+                </div>
+
+                <button id="authSubmitBtn" type="submit" class="bouncy-btn w-full bg-gradient-to-r from-sky-500 to-blue-600 text-white font-bold py-3 rounded-2xl text-sm flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>เข้าสู่ระบบ</span>
+                </button>
+            </form>
+
+            <!-- ปุ่มเข้าเล่นด่วน (Quick Login) -->
+            <div class="mt-6 pt-5 border-t border-slate-100">
+                <p class="text-[11px] text-center text-slate-400 mb-2.5">เข้าเล่นด่วนแบบไม่ต้องพิมพ์ (Quick Login)</p>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" onclick="quickLogin('player1', '1234')" class="bouncy-btn bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 py-2.5 px-3 rounded-2xl text-xs font-medium flex flex-col items-center gap-0.5 cursor-pointer">
+                        <span class="font-bold flex items-center gap-1 text-emerald-700"><i class="fa-solid fa-gamepad"></i> ผู้เล่นทั่วไป</span>
+                        <span class="text-[10px] text-emerald-600/80 font-mono-code">player1 / 1234</span>
+                    </button>
+                    <button type="button" onclick="quickLogin('admin', 'admin123')" class="bouncy-btn bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 py-2.5 px-3 rounded-2xl text-xs font-medium flex flex-col items-center gap-0.5 cursor-pointer">
+                        <span class="font-bold flex items-center gap-1 text-amber-700"><i class="fa-solid fa-screwdriver-wrench"></i> โหมด Admin</span>
+                        <span class="text-[10px] text-amber-600/80 font-mono-code">admin / admin123</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         STEP 2: หน้าจอเลือกโหมดความยาก (แสดงหลังจากล็อกอินสำเร็จแล้ว)
+         ===================================================================== -->
+    <section id="modeSelectScreen" class="hidden min-h-screen flex-col items-center justify-center p-4 sm:p-6 relative z-10">
+        <div class="max-w-4xl w-full">
+            
+            <!-- แถบข้อมูลผู้เล่นที่ล็อกอินอยู่ + Leaderboard + Logout -->
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-white/90 backdrop-blur-md border border-sky-100 px-4 py-2.5 rounded-2xl shadow-sm mb-6">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-blue-500 text-white flex items-center justify-center font-bold shadow-xs">
+                        <i class="fa-solid fa-user-astronaut"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs text-slate-500">ยินดีต้อนรับ,</span>
+                            <span id="modeScreenUsername" class="text-sm font-bold text-slate-800">player1</span>
+                            <span id="modeScreenRoleBadge" class="text-[10px] font-mono-code font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">PLAYER</span>
+                        </div>
+                        <div class="text-[11px] text-slate-500">
+                            คะแนนสูงสุดของคุณ: <span id="modeScreenHighScore" class="font-brand font-bold text-amber-500">0</span> คะแนน
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="openLeaderboardModal()" class="bouncy-btn bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-trophy text-amber-500"></i>
+                        <span>อันดับคะแนน</span>
+                    </button>
+                    <button type="button" onclick="logoutUser()" class="bouncy-btn bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>ออกจากระบบ</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- หัวข้อเลือกโหมด -->
+            <div class="text-center mb-7">
+                <h2 class="font-brand text-3xl sm:text-5xl font-bold tracking-tight text-slate-800 drop-shadow-sm">
+                    ReaL <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500">ESCAPE</span> me
+                </h2>
+                <p class="text-slate-600 text-sm sm:text-base mt-1.5 max-w-xl mx-auto">
+                    เลือกระดับความยากเพื่อเริ่มต้นการผจญภัย เก็บกุญแจทองคำและฝ่าเขาวงกตออกไปให้ได้!
+                </p>
+            </div>
+
+            <!-- การ์ดเลือกโหมด 3 ระดับ: ง่าย / กลาง / ยาก -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 text-left">
+                
+                <!-- 1. โหมดง่าย (EASY) -->
+                <div role="button" tabindex="0" onclick="startGameWithDifficulty('easy')" onkeydown="if(event.key==='Enter'||event.key===' ')startGameWithDifficulty('easy')" class="mode-card bg-white/90 backdrop-blur-md border-2 border-emerald-200 hover:border-emerald-400 rounded-3xl p-6 shadow-xl shadow-emerald-900/5 cursor-pointer flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-500 text-white text-2xl flex items-center justify-center shadow-md shadow-emerald-500/25 group-hover:rotate-6 transition">
+                                <i class="fa-solid fa-seedling"></i>
+                            </div>
+                            <span class="bg-emerald-100 text-emerald-700 font-bold text-xs px-3 py-1 rounded-full">
+                                ด่าน 11 × 11
+                            </span>
+                        </div>
+                        <h3 class="text-2xl font-bold text-slate-800 mb-1">โหมดง่าย <span class="text-sm font-normal text-emerald-600">(Easy)</span></h3>
+                        <p class="text-xs text-slate-500 mb-4">เหมาะสำหรับผู้เริ่มต้น เดินสำรวจได้ทั่วทั้งแผนที่แบบปลอดโปร่ง</p>
+                        
+                        <ul class="space-y-2 text-xs text-slate-600 mb-6">
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-sun text-amber-500 w-4"></i> มองเห็นแผนที่ทั้งหมด (ไม่มีหมอก)</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-clock text-sky-500 w-4"></i> เล่นสบายๆ ไม่จำกัดเวลา</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-star text-yellow-500 w-4"></i> ดาวโบนัสเยอะ กับดักน้อย</li>
+                        </ul>
+                    </div>
+
+                    <button type="button" onclick="event.stopPropagation(); startGameWithDifficulty('easy')" class="bouncy-btn w-full bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-bold py-3 rounded-2xl text-sm flex items-center justify-center gap-2 cursor-pointer">
+                        <span>เริ่มเล่นโหมดง่าย</span>
+                        <i class="fa-solid fa-play"></i>
+                    </button>
+                </div>
+
+                <!-- 2. โหมดกลาง (MEDIUM) -->
+                <div role="button" tabindex="0" onclick="startGameWithDifficulty('medium')" onkeydown="if(event.key==='Enter'||event.key===' ')startGameWithDifficulty('medium')" class="mode-card bg-white/95 backdrop-blur-md border-2 border-amber-300 hover:border-amber-500 rounded-3xl p-6 shadow-xl shadow-amber-900/10 cursor-pointer flex flex-col justify-between relative group">
+                    <div class="absolute -top-3 right-6 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[11px] font-bold px-3 py-0.5 rounded-full shadow">
+                        แนะนำ ⭐
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white text-2xl flex items-center justify-center shadow-md shadow-amber-500/25 group-hover:rotate-6 transition">
+                                <i class="fa-solid fa-compass"></i>
+                            </div>
+                            <span class="bg-amber-100 text-amber-700 font-bold text-xs px-3 py-1 rounded-full">
+                                ด่าน 17 × 17
+                            </span>
+                        </div>
+                        <h3 class="text-2xl font-bold text-slate-800 mb-1">โหมดกลาง <span class="text-sm font-normal text-amber-600">(Medium)</span></h3>
+                        <p class="text-xs text-slate-500 mb-4">เพิ่มความตื่นเต้นด้วยหมอกจางๆ รอบตัว ต้องอาศัยความจำและไหวพริบ</p>
+                        
+                        <ul class="space-y-2 text-xs text-slate-600 mb-6">
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-cloud-sun text-sky-500 w-4"></i> หมอกบังตาปานกลาง (รัศมี 3.6 ช่อง)</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-stopwatch text-amber-500 w-4"></i> จับเวลาทำสถิติสูงสุด</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-bolt text-rose-500 w-4"></i> กับดักและทางแยกซับซ้อนขึ้น</li>
+                        </ul>
+                    </div>
+
+                    <button type="button" onclick="event.stopPropagation(); startGameWithDifficulty('medium')" class="bouncy-btn w-full bg-gradient-to-r from-amber-400 to-orange-500 text-white font-bold py-3 rounded-2xl text-sm flex items-center justify-center gap-2 cursor-pointer">
+                        <span>เริ่มเล่นโหมดกลาง</span>
+                        <i class="fa-solid fa-play"></i>
+                    </button>
+                </div>
+
+                <!-- 3. โหมดยาก (HARD) -->
+                <div role="button" tabindex="0" onclick="startGameWithDifficulty('hard')" onkeydown="if(event.key==='Enter'||event.key===' ')startGameWithDifficulty('hard')" class="mode-card bg-white/90 backdrop-blur-md border-2 border-rose-200 hover:border-rose-400 rounded-3xl p-6 shadow-xl shadow-rose-900/5 cursor-pointer flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white text-2xl flex items-center justify-center shadow-md shadow-rose-500/25 group-hover:rotate-6 transition">
+                                <i class="fa-solid fa-fire-flame-curved"></i>
+                            </div>
+                            <span class="bg-rose-100 text-rose-700 font-bold text-xs px-3 py-1 rounded-full">
+                                ด่าน 23 × 23
+                            </span>
+                        </div>
+                        <h3 class="text-2xl font-bold text-slate-800 mb-1">โหมดยาก <span class="text-sm font-normal text-rose-600">(Hard)</span></h3>
+                        <p class="text-xs text-slate-500 mb-4">ท้าทายขีดจำกัด! เขาวงกตขนาดใหญ่ หมอกหนา และแข่งกับเวลาถอยหลัง</p>
+                        
+                        <ul class="space-y-2 text-xs text-slate-600 mb-6">
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-eye-low-vision text-purple-500 w-4"></i> หมอกหนาจัด (รัศมี 2.6 ช่อง)</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-hourglass-half text-rose-500 w-4"></i> Time Attack นับถอยหลัง 90 วินาที</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-trophy text-amber-500 w-4"></i> โบนัสคะแนนคูณพิเศษ</li>
+                        </ul>
+                    </div>
+
+                    <button type="button" onclick="event.stopPropagation(); startGameWithDifficulty('hard')" class="bouncy-btn w-full bg-gradient-to-r from-rose-500 to-pink-600 text-white font-bold py-3 rounded-2xl text-sm flex items-center justify-center gap-2 cursor-pointer">
+                        <span>เริ่มเล่นโหมดยาก</span>
+                        <i class="fa-solid fa-play"></i>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         STEP 3: หน้าจอหลักของตัวเกม (BRIGHT & SMOOTH GAMEPLAY SCREEN)
+         ===================================================================== -->
+    <div id="gameScreen" class="hidden min-h-screen flex-col relative z-10">
+
+        <!-- Header แถบด้านบนสีขาวสดใส -->
+        <header class="bg-white/85 border-b border-sky-100 sticky top-0 z-30 backdrop-blur-md shadow-sm">
+            <div class="max-w-[1440px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+                <!-- ชื่อเกม + ปุ่มย้อนกลับไปหน้าเลือกโหมด -->
+                <div class="flex items-center gap-3">
+                    <button id="changeModeBtn" onclick="openModeSelectFromGame()" class="bouncy-btn bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer" title="ย้อนกลับไปหน้าเลือกระดับความยาก">
+                        <i class="fa-solid fa-grid-2"></i>
+                        <i class="fa-solid fa-arrow-left sm:hidden"></i>
+                        <span class="hidden sm:inline">เปลี่ยนโหมด</span>
+                    </button>
+
+                    <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 hidden sm:flex items-center justify-center text-white text-lg shadow-md shadow-amber-500/20">
+                        <i class="fa-solid fa-compass"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-brand text-lg sm:text-xl font-bold text-slate-800 tracking-tight leading-none">
+                            ReaL <span class="text-amber-500">ESCAPE</span> me
+                        </h1>
+                        <span class="text-[11px] text-slate-500">เก็บกุญแจทองและหาทางออกจากเขาวงกต!</span>
+                    </div>
+                </div>
+
+                <!-- เมนูด้านขวา: Admin Tools (เฉพาะ Admin) + Leaderboard + เสียง + บัญชีผู้ใช้ -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="toggleAdminPanelBtn" onclick="toggleAdminDrawer()" class="hidden bouncy-btn bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-table-cells"></i>
+                        <span>Admin / 2D Array</span>
+                    </button>
+
+                    <button onclick="openLeaderboardModal()" class="bouncy-btn bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-trophy text-amber-500"></i>
+                        <span class="hidden sm:inline">อันดับคะแนน</span>
+                    </button>
+
+                    <button id="soundToggleBtn" onclick="toggleSound()" class="bouncy-btn bg-sky-50 hover:bg-sky-100 text-sky-600 border border-sky-200 text-xs px-3 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer" title="เปิด/ปิดเสียงเอฟเฟกต์">
+                        <i class="fa-solid fa-volume-high"></i>
+                    </button>
+
+                    <!-- ป้ายชื่อผู้เล่นและปุ่ม Logout -->
+                    <div class="flex items-center gap-2 bg-slate-100/90 border border-slate-200 px-3 py-1.5 rounded-xl">
+                        <div class="text-right">
+                            <div id="headerUsername" class="text-xs font-bold text-slate-800 leading-none">player1</div>
+                            <span id="headerRoleBadge" class="text-[10px] font-mono-code font-bold text-emerald-600">PLAYER</span>
+                        </div>
+                        <button onclick="logoutUser()" class="ml-1 text-slate-400 hover:text-rose-500 transition p-1 cursor-pointer" title="ออกจากระบบ">
+                            <i class="fa-solid fa-right-from-bracket text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- พื้นที่เนื้อหาหลัก -->
+        <main class="flex-grow max-w-[1440px] w-full mx-auto px-3 sm:px-4 py-4 flex flex-col gap-4">
+
+            <!-- แถบเลือกโหมดด่วน & สถานะตัวละคร (HUD) -->
+            <section class="bg-white/90 backdrop-blur-md border border-sky-100 rounded-3xl p-3.5 shadow-lg shadow-sky-900/5 flex flex-wrap items-center justify-between gap-3">
+                
+                <!-- ปุ่มสลับระดับความยาก (เฉพาะ Player) / ป้ายโหมด Admin & สุ่มด่านใหม่ -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div id="playerDifficultySwitcher" class="flex items-center gap-1 bg-slate-100 p-1 rounded-2xl border border-slate-200/80">
+                        <button onclick="changeDifficultyInGame('easy')" id="hudDiff-easy" class="px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer">
+                            🌱 ง่าย
+                        </button>
+                        <button onclick="changeDifficultyInGame('medium')" id="hudDiff-medium" class="px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer">
+                            🧭 กลาง
+                        </button>
+                        <button onclick="changeDifficultyInGame('hard')" id="hudDiff-hard" class="px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer">
+                            🔥 ยาก
+                        </button>
+                    </div>
+
+                    <div id="adminModeBadgeHUD" class="hidden items-center gap-1.5 bg-amber-100 text-amber-800 border border-amber-300 px-3 py-1.5 rounded-2xl text-xs font-bold">
+                        <i class="fa-solid fa-shield-halved text-amber-600"></i>
+                        <span id="adminHudGridLabel">Admin Sandbox (15×15)</span>
+                    </div>
+
+                    <button onclick="initNewMaze()" class="bouncy-btn bg-gradient-to-r from-emerald-400 to-teal-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-shuffle"></i>
+                        <span>สุ่มด่านใหม่</span>
+                    </button>
+                </div>
+
+                <!-- แถบสถานะ HP, กุญแจ, คะแนน, ก้าวเดิน, เวลา -->
+                <div class="flex flex-wrap items-center gap-3 sm:gap-4 bg-sky-50/90 px-4 py-2 rounded-2xl border border-sky-100 w-full xl:w-auto justify-around xl:justify-end">
+                    <!-- พลังชีวิต HP (เริ่มต้น 5 ดวง สูงสุด 8 ดวง) -->
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[11px] font-medium text-slate-500">พลังชีวิต:</span>
+                        <div id="hpDisplay" class="flex items-center gap-0.5 text-rose-500 text-xs sm:text-sm">
+                            <i class="fa-solid fa-heart"></i>
+                            <i class="fa-solid fa-heart"></i>
+                            <i class="fa-solid fa-heart"></i>
+                            <i class="fa-solid fa-heart"></i>
+                            <i class="fa-solid fa-heart"></i>
+                        </div>
+                        <span id="hpNumericBadge" class="text-[11px] font-brand font-bold text-rose-600 bg-rose-100/80 px-1.5 py-0.5 rounded-md ml-0.5">5/5</span>
+                    </div>
+                    <div class="h-5 w-px bg-sky-200"></div>
+
+                    <!-- กุญแจ -->
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[11px] font-medium text-slate-500">กุญแจ:</span>
+                        <span id="keyStatusDisplay" class="text-xs font-bold text-rose-500 flex items-center gap-1">
+                            <i class="fa-solid fa-lock"></i> ยังไม่มี
+                        </span>
+                    </div>
+                    <div class="h-5 w-px bg-sky-200"></div>
+
+                    <!-- คะแนน -->
+                    <div class="text-center">
+                        <span class="text-[10px] font-semibold text-slate-400 block leading-none">SCORE</span>
+                        <span id="scoreDisplay" class="font-brand text-base font-bold text-amber-500">0</span>
+                    </div>
+                    <div class="h-5 w-px bg-sky-200"></div>
+
+                    <!-- ก้าวเดิน -->
+                    <div class="text-center">
+                        <span class="text-[10px] font-semibold text-slate-400 block leading-none">STEPS</span>
+                        <span id="stepsDisplay" class="font-brand text-base font-bold text-sky-600">0</span>
+                    </div>
+                    <div class="h-5 w-px bg-sky-200"></div>
+
+                    <!-- เวลา -->
+                    <div class="text-center">
+                        <span id="timerLabel" class="text-[10px] font-semibold text-slate-400 block leading-none">TIME</span>
+                        <span id="timerDisplay" class="font-brand text-base font-bold text-emerald-600">00:00</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- พื้นที่เล่นเกม + หน้าต่าง Admin Panel -->
+            <div id="workspaceGrid" class="grid grid-cols-1 gap-4 items-start">
+
+                <!-- =========================================================
+                     หน้าจอตัวเกมหลัก (SMOOTH 60FPS CANVAS)
+                     ========================================================= -->
+                <div id="playerGameContainer" class="max-w-2xl w-full mx-auto bg-white/95 backdrop-blur-md border-2 border-sky-100 rounded-3xl p-4 sm:p-5 shadow-xl shadow-sky-900/5 flex flex-col gap-3.5 transition-all">
+                    
+                    <!-- แถบปุ่มช่วยเหลือการเล่น (Undo / Restart) -->
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 text-xs">
+                            <span class="bg-amber-50 text-amber-800 px-3 py-1.5 rounded-xl border border-amber-200 font-medium">
+                                <i class="fa-solid fa-flag-checkered text-amber-500 mr-1"></i>เป้าหมาย: เก็บ 🔑 กุญแจทอง แล้วเข้าประตู 🚪
+                            </span>
+                        </div>
+
+                        <div class="flex items-center gap-1.5">
+                            <button id="undoBtn" onclick="undoMove()" disabled class="bouncy-btn bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-semibold px-3 py-1.5 rounded-xl border border-sky-200 flex items-center gap-1.5 cursor-pointer" title="ย้อนกลับก้าวเดินล่าสุด">
+                                <i class="fa-solid fa-rotate-left"></i>
+                                <span>ย้อนกลับ (<span id="undoCount">0</span>)</span>
+                            </button>
+                            <button onclick="resetCurrentMaze()" class="bouncy-btn bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 flex items-center gap-1.5 cursor-pointer" title="เริ่มเล่นด่านนี้ใหม่">
+                                <i class="fa-solid fa-arrows-rotate text-amber-500"></i>
+                                <span class="hidden sm:inline">เริ่มด่านใหม่</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- หน้าจอ Canvas เกม -->
+                    <div id="canvasWrapper" class="w-full max-w-[500px] mx-auto aspect-square bg-[#fefce8] rounded-3xl p-2.5 border-4 border-emerald-200 shadow-inner relative flex items-center justify-center">
+                        <canvas id="mazeCanvas" class="rounded-2xl w-full h-full block"></canvas>
+                    </div>
+
+                    <!-- คำอธิบายไอเทมและปุ่มควบคุมทิศทาง (D-Pad) -->
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-sky-50/70 p-3.5 rounded-2xl border border-sky-100">
+                        <div class="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs text-slate-600">
+                            <div class="flex items-center gap-2"><span class="text-base">🟡</span> <span>ตัวละครของคุณ</span></div>
+                            <div class="flex items-center gap-2"><span class="text-base">🔑</span> <span>กุญแจเปิดประตู (+150)</span></div>
+                            <div class="flex items-center gap-2"><span class="text-base">⭐</span> <span>ดาวโบนัส (+100)</span></div>
+                            <div class="flex items-center gap-2"><span class="text-base">❤️</span> <span>หัวใจเพิ่มพลัง (+1 HP)</span></div>
+                            <div class="flex items-center gap-2"><span class="text-base">🌵</span> <span>หนามกับดัก (-1 HP)</span></div>
+                            <div class="text-[11px] text-slate-400 flex items-center"><span>สูงสุด 8 หัวใจ</span></div>
+                            <div class="col-span-2 text-[11px] text-slate-400 pt-1 border-t border-sky-200/60">
+                                กดปุ่ม <kbd class="bg-white px-1.5 py-0.5 rounded border border-slate-200 text-slate-700 font-semibold">W A S D</kbd> / ลูกศร (กดค้างได้) หรือปัดนิ้วบนจอ
+                            </div>
+                        </div>
+
+                        <!-- ปุ่ม D-Pad -->
+                        <div class="grid grid-cols-3 gap-1.5 w-36 shrink-0 select-none">
+                            <div></div>
+                            <button onclick="movePlayer(-1, 0)" class="bouncy-btn bg-white hover:bg-amber-400 hover:text-white text-slate-700 h-10 rounded-xl border border-slate-200 flex items-center justify-center cursor-pointer" aria-label="ขึ้น">
+                                <i class="fa-solid fa-chevron-up"></i>
+                            </button>
+                            <div></div>
+                            <button onclick="movePlayer(0, -1)" class="bouncy-btn bg-white hover:bg-amber-400 hover:text-white text-slate-700 h-10 rounded-xl border border-slate-200 flex items-center justify-center cursor-pointer" aria-label="ซ้าย">
+                                <i class="fa-solid fa-chevron-left"></i>
+                            </button>
+                            <button onclick="movePlayer(1, 0)" class="bouncy-btn bg-white hover:bg-amber-400 hover:text-white text-slate-700 h-10 rounded-xl border border-slate-200 flex items-center justify-center cursor-pointer" aria-label="ลง">
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </button>
+                            <button onclick="movePlayer(0, 1)" class="bouncy-btn bg-white hover:bg-amber-400 hover:text-white text-slate-700 h-10 rounded-xl border border-slate-200 flex items-center justify-center cursor-pointer" aria-label="ขวา">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- =========================================================
+                     ADMIN PANEL & 2D ARRAY INSPECTOR (เฉพาะบัญชี Admin)
+                     ========================================================= -->
+                <aside id="adminDrawer" class="hidden bg-white/95 backdrop-blur-md border-2 border-amber-300 rounded-3xl p-4 sm:p-5 shadow-xl flex-col gap-3.5">
+                    
+                    <!-- ส่วนหัว Admin Panel -->
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+                                <i class="fa-solid fa-screwdriver-wrench"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-sm sm:text-base font-bold text-slate-800 leading-none">ADMIN CONTROL & 2D ARRAY</h2>
+                                <p class="text-[11px] text-slate-500 mt-0.5">ดูข้อมูล Array สดๆ • แก้ไขแผนที่ • สแกนเส้นทางลัด</p>
+                            </div>
+                        </div>
+                        <button onclick="toggleAdminDrawer()" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg cursor-pointer" title="ปิดหน้าต่าง Admin">
+                            <i class="fa-solid fa-xmark text-lg"></i>
+                        </button>
+                    </div>
+
+                    <!-- 1. Admin Cheats & Pathfinding -->
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="text-xs font-bold text-amber-600 flex items-center gap-1.5">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                <span>คำสั่งพิเศษผู้ดูแลระบบ (Admin Tools)</span>
+                            </div>
+                            <!-- เลือกขนาดตาราง 2D Array ได้โดยตรงในหน้า Admin -->
+                            <div class="flex items-center gap-1 bg-white p-1 rounded-xl border border-slate-200">
+                                <span class="text-[10px] font-semibold text-slate-400 px-1">ขนาดตาราง:</span>
+                                <button onclick="changeAdminGridSize(11)" id="adminSize-11" class="admin-size-btn px-2 py-0.5 rounded-lg text-[11px] font-mono-code font-bold text-slate-600 hover:bg-slate-100 cursor-pointer">11×11</button>
+                                <button onclick="changeAdminGridSize(15)" id="adminSize-15" class="admin-size-btn px-2 py-0.5 rounded-lg text-[11px] font-mono-code font-bold bg-amber-400 text-slate-900 cursor-pointer">15×15</button>
+                                <button onclick="changeAdminGridSize(21)" id="adminSize-21" class="admin-size-btn px-2 py-0.5 rounded-lg text-[11px] font-mono-code font-bold text-slate-600 hover:bg-slate-100 cursor-pointer">21×21</button>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                            <button onclick="adminGiveKey()" class="bouncy-btn bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-semibold py-2 px-2 rounded-xl flex items-center justify-center gap-1 cursor-pointer">
+                                <i class="fa-solid fa-key"></i>
+                                <span>เสกกุญแจ</span>
+                            </button>
+                            <button onclick="adminFullHeal()" class="bouncy-btn bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-semibold py-2 px-2 rounded-xl flex items-center justify-center gap-1 cursor-pointer" title="ฟื้นเลือดเต็ม และเพิ่ม Max HP สูงสุด 8 ดวง">
+                                <i class="fa-solid fa-heart"></i>
+                                <span>เติมเลือด/+1 HP</span>
+                            </button>
+                            <button onclick="copyArrayCode()" class="col-span-2 sm:col-span-1 bouncy-btn bg-sky-100 hover:bg-sky-200 text-sky-700 text-xs font-semibold py-2 px-2 rounded-xl flex items-center justify-center gap-1 cursor-pointer">
+                                <i class="fa-regular fa-copy"></i>
+                                <span>Copy Array</span>
+                            </button>
+                        </div>
+
+                        <!-- แถบควบคุมหมอกบังตา (Fog of War) 3 ระดับแบบเรียลไทม์ -->
+                        <div class="bg-white border border-slate-200/90 rounded-xl p-2 flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5">
+                                <span id="adminFogStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                                <span class="text-[11px] font-bold text-slate-700">หมอกบังตา (Fog):</span>
+                                <span id="adminFogStatusBadge" class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">ปิดหมอก (สว่างทั้งแมพ)</span>
+                            </div>
+                            <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg">
+                                <button onclick="setAdminFogMode('off')" id="fogBtn-off" class="px-2 py-1 rounded-md text-[11px] font-bold bg-emerald-500 text-white shadow-xs transition cursor-pointer">
+                                    ☀️ ปิดหมอก
+                                </button>
+                                <button onclick="setAdminFogMode('medium')" id="fogBtn-medium" class="px-2 py-1 rounded-md text-[11px] font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                                    ⛅ กลาง (4)
+                                </button>
+                                <button onclick="setAdminFogMode('heavy')" id="fogBtn-heavy" class="px-2 py-1 rounded-md text-[11px] font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                                    🌫️ หนา (2.5)
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- ค้นหาเส้นทางลัด BFS / A* -->
+                        <div class="pt-2 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+                            <select id="pathAlgoSelect" class="bg-white text-emerald-700 font-mono-code font-semibold text-xs rounded-xl px-2.5 py-1.5 border border-slate-200 focus:outline-none cursor-pointer">
+                                <option value="bfs">BFS Shortest Path</option>
+                                <option value="astar">A* Heuristic Path</option>
+                            </select>
+
+                            <div class="flex items-center gap-1.5">
+                                <button id="solvePathBtn" onclick="runPathfindingVisualizer()" class="bouncy-btn bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-route"></i>
+                                    <span>สแกนหาทางออก</span>
+                                </button>
+                                <button id="clearPathBtn" onclick="clearPathVisualization()" class="hidden bouncy-btn bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold px-2.5 py-1.5 rounded-xl cursor-pointer">
+                                    ล้างเส้น
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Map Editor -->
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-sky-600 flex items-center gap-1.5">
+                                <i class="fa-solid fa-paintbrush"></i> Map Editor (จิ้มบนตารางเพื่อแก้ค่า Array)
+                            </span>
+                            <span id="activeBrushLabel" class="text-[11px] font-mono-code font-semibold text-amber-600">แปรง: กำแพง (1)</span>
+                        </div>
+                        <div class="grid grid-cols-6 gap-1.5 text-[11px]">
+                            <button onclick="selectEditorBrush(1, 'กำแพง (1)')" id="brush-1" class="brush-btn ring-2 ring-amber-400 bg-emerald-100 text-emerald-900 py-1.5 px-1 rounded-xl font-mono-code font-bold flex flex-col items-center cursor-pointer">
+                                <span>1</span><span class="font-sans font-normal text-[10px]">พุ่มไม้</span>
+                            </button>
+                            <button onclick="selectEditorBrush(0, 'ทางเดิน (0)')" id="brush-0" class="brush-btn bg-white text-slate-600 border border-slate-200 py-1.5 px-1 rounded-xl font-mono-code font-bold flex flex-col items-center cursor-pointer">
+                                <span>0</span><span class="font-sans font-normal text-[10px]">ทางเดิน</span>
+                            </button>
+                            <button onclick="selectEditorBrush(5, 'ดาว (5)')" id="brush-5" class="brush-btn bg-amber-50 text-amber-700 border border-amber-200 py-1.5 px-1 rounded-xl font-mono-code font-bold flex flex-col items-center cursor-pointer">
+                                <span>5</span><span class="font-sans font-normal text-[10px]">ดาว</span>
+                            </button>
+                            <button onclick="selectEditorBrush(6, 'กุญแจ (6)')" id="brush-6" class="brush-btn bg-yellow-50 text-yellow-700 border border-yellow-200 py-1.5 px-1 rounded-xl font-mono-code font-bold flex flex-col items-center cursor-pointer">
+                                <span>6</span><span class="font-sans font-normal text-[10px]">กุญแจ</span>
+                            </button>
+                            <button onclick="selectEditorBrush(7, 'หนาม (7)')" id="brush-7" class="brush-btn bg-rose-50 text-rose-700 border border-rose-200 py-1.5 px-1 rounded-xl font-mono-code font-bold flex flex-col items-center cursor-pointer">
+                                <span>7</span><span class="font-sans font-normal text-[10px]">หนาม</span>
+                            </button>
+                            <button onclick="selectEditorBrush(8, 'หัวใจ (8)')" id="brush-8" class="brush-btn bg-pink-50 text-pink-700 border border-pink-200 py-1.5 px-1 rounded-xl font-mono-code font-bold flex flex-col items-center cursor-pointer">
+                                <span>8</span><span class="font-sans font-normal text-[10px]">หัวใจ</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 3. 2D Array Live Matrix -->
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-emerald-700 font-mono-code">
+                                int maze[row][col]
+                            </span>
+                            <span id="currentCellBadge" class="font-mono-code text-[11px] bg-sky-100 text-sky-700 font-semibold px-2.5 py-0.5 rounded-lg">
+                                Player: [1][1] = 2
+                            </span>
+                        </div>
+                        <div class="overflow-x-auto flex justify-center py-1">
+                            <div id="arrayGridContainer" class="inline-grid gap-0.5 font-mono-code select-none">
+                                <!-- ตารางตัวเลข 2D Array -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Admin Console Log -->
+                    <div class="bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-[11px] font-mono-code text-slate-600 flex items-center gap-2">
+                        <i class="fa-solid fa-terminal text-amber-500"></i>
+                        <span id="algoLogText" class="truncate">System Ready.</span>
+                    </div>
+                </aside>
+            </div>
+        </main>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 1: หน้าต่างสรุปผลจบเกม (Win / Game Over)
+         ===================================================================== -->
+    <div id="endGameModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div id="endModalCard" class="bg-white border-4 border-emerald-300 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl">
+            <div id="endModalIcon" class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-500 flex items-center justify-center text-3xl mx-auto mb-3">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+            <h3 id="endModalTitle" class="text-2xl font-bold text-slate-800 mb-1">ยอดเยี่ยม! หลบหนีสำเร็จ</h3>
+            <p id="endModalDesc" class="text-sm text-slate-500 mb-5">คุณปลดล็อกประตูและออกจากเขาวงกตได้สำเร็จ</p>
+            
+            <div class="grid grid-cols-3 gap-2 bg-sky-50 p-3.5 rounded-2xl border border-sky-100 mb-6">
+                <div>
+                    <div class="text-[11px] text-slate-500">คะแนนรอบนี้</div>
+                    <div id="endScore" class="font-brand text-xl font-bold text-amber-500">0</div>
+                </div>
+                <div class="border-x border-sky-200">
+                    <div class="text-[11px] text-slate-500">จำนวนก้าว</div>
+                    <div id="endSteps" class="font-brand text-xl font-bold text-sky-600">0</div>
+                </div>
+                <div>
+                    <div class="text-[11px] text-slate-500">เวลา</div>
+                    <div id="endTime" class="font-brand text-xl font-bold text-emerald-600">00:00</div>
+                </div>
+            </div>
+
+            <div class="flex gap-3">
+                <button onclick="toggleModal('endGameModal', false); openLeaderboardModal();" class="bouncy-btn flex-1 bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold py-3 rounded-2xl cursor-pointer">
+                    ดูอันดับคะแนน
+                </button>
+                <button onclick="toggleModal('endGameModal', false); initNewMaze();" class="bouncy-btn flex-1 bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-bold py-3 rounded-2xl cursor-pointer">
+                    เล่นด่านถัดไป
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 2: ตารางจัดอันดับคะแนนสูงสุด (LEADERBOARD)
+         ===================================================================== -->
+    <div id="leaderboardModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white border-2 border-amber-200 rounded-3xl max-w-lg w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-trophy text-amber-500"></i>
+                    <span>ทำเนียบนักผจญภัย (Leaderboard)</span>
+                </h3>
+                <button onclick="toggleModal('leaderboardModal', false)" class="text-slate-400 hover:text-slate-700 text-xl cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="leaderboardList" class="space-y-2 max-h-80 overflow-y-auto pr-1">
+                <!-- รายชื่อผู้เล่นและคะแนนสูงสุด -->
+            </div>
+
+            <div class="mt-5 pt-3 border-t border-slate-100 flex justify-end">
+                <button onclick="toggleModal('leaderboardModal', false)" class="bouncy-btn bg-sky-500 hover:bg-sky-600 text-white font-bold px-5 py-2 rounded-xl text-sm cursor-pointer">
+                    ปิดหน้าต่าง
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast แจ้งเตือนสดใส -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 bg-white border-2 border-sky-200 text-slate-800 px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 transform translate-y-24 opacity-0 transition-all duration-300 z-50">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-500 text-lg"></i>
+        <span id="toastMessage" class="text-sm font-semibold">แจ้งเตือน</span>
+    </div>
+
+    <script>
+        /**
+         * =====================================================================
+         * 1. การตั้งค่าโหมดความยาก (DIFFICULTY PRESETS) & STEP FLOW
+         * =====================================================================
+         */
+        const DIFFICULTY_CONFIG = {
+            easy: {
+                key: 'easy',
+                label: 'โหมดง่าย (11×11)',
+                shortName: 'ง่าย',
+                gridSize: 11,
+                fogOfWar: false,
+                fogRadius: 99,
+                timeAttack: false,
+                startSeconds: 0,
+                stars: 5,
+                traps: 2,
+                hearts: 2
+            },
+            medium: {
+                key: 'medium',
+                label: 'โหมดกลาง (17×17)',
+                shortName: 'กลาง',
+                gridSize: 17,
+                fogOfWar: true,
+                fogRadius: 3.6,
+                timeAttack: false,
+                startSeconds: 0,
+                stars: 7,
+                traps: 4,
+                hearts: 2
+            },
+            hard: {
+                key: 'hard',
+                label: 'โหมดยาก (23×23)',
+                shortName: 'ยาก',
+                gridSize: 23,
+                fogOfWar: true,
+                fogRadius: 2.6,
+                timeAttack: true,
+                startSeconds: 90,
+                stars: 10,
+                traps: 8,
+                hearts: 3
+            },
+            admin_sandbox: {
+                key: 'admin_sandbox',
+                label: 'Admin Sandbox (15×15)',
+                shortName: 'Admin',
+                gridSize: 15,
+                fogOfWar: false,
+                fogRadius: 99,
+                timeAttack: false,
+                startSeconds: 0,
+                stars: 6,
+                traps: 4,
+                hearts: 3
+            }
+        };
+
+        let selectedDifficulty = 'medium';
+        let isPlayingScreenActive = false;
+
+        /**
+         * ฟังก์ชันเริ่มต้นเกมตามระดับความยากที่เลือก (ง่าย / กลาง / ยาก)
+         */
+        function startGameWithDifficulty(diffKey) {
+            if (!DIFFICULTY_CONFIG[diffKey]) return;
+            selectedDifficulty = diffKey;
+            isPlayingScreenActive = true;
+
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('authScreen').classList.remove('flex');
+            document.getElementById('modeSelectScreen').classList.add('hidden');
+            document.getElementById('modeSelectScreen').classList.remove('flex');
+
+            const gameScreen = document.getElementById('gameScreen');
+            gameScreen.classList.remove('hidden');
+            gameScreen.classList.add('flex');
+
+            updateDifficultySwitcherUI(diffKey);
+            initNewMaze();
+        }
+
+        function openModeSelectFromGame() {
+            if (currentUser && currentUser.role === 'ADMIN') return;
+            showModeSelectScreen();
+        }
+
+        function changeDifficultyInGame(diffKey) {
+            if (!DIFFICULTY_CONFIG[diffKey] || isAnimating) return;
+            selectedDifficulty = diffKey;
+            updateDifficultySwitcherUI(diffKey);
+            initNewMaze();
+            showToast(`เปลี่ยนเป็น${DIFFICULTY_CONFIG[diffKey].label}เรียบร้อย!`);
+        }
+
+        function updateDifficultySwitcherUI(activeKey) {
+            ['easy', 'medium', 'hard'].forEach(key => {
+                const btn = document.getElementById(`hudDiff-${key}`);
+                if (!btn) return;
+                if (key === activeKey) {
+                    const activeColor = key === 'easy'
+                        ? 'bg-emerald-500 text-white shadow-xs'
+                        : key === 'medium'
+                            ? 'bg-amber-500 text-white shadow-xs'
+                            : 'bg-rose-500 text-white shadow-xs';
+                    btn.className = `px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${activeColor}`;
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+                }
+            });
+        }
+
+        function enterAdminSandboxDirectly() {
+            selectedDifficulty = 'admin_sandbox';
+            isPlayingScreenActive = true;
+
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('authScreen').classList.remove('flex');
+            document.getElementById('modeSelectScreen').classList.add('hidden');
+            document.getElementById('modeSelectScreen').classList.remove('flex');
+
+            const gameScreen = document.getElementById('gameScreen');
+            gameScreen.classList.remove('hidden');
+            gameScreen.classList.add('flex');
+
+            setAdminDrawerState(true);
+            updateAdminSizeButtonsUI(DIFFICULTY_CONFIG.admin_sandbox.gridSize);
+            initNewMaze();
+            setAdminFogMode('off', false);
+            showToast('เข้าสู่ระบบ Admin: เปิดหน้าต่าง 2D Array และแผนที่แบบเต็มจอทันที!');
+        }
+
+        function changeAdminGridSize(newSize) {
+            if (!currentUser || currentUser.role !== 'ADMIN' || isAnimating) return;
+            DIFFICULTY_CONFIG.admin_sandbox.gridSize = newSize;
+            DIFFICULTY_CONFIG.admin_sandbox.label = `Admin Sandbox (${newSize}×${newSize})`;
+            DIFFICULTY_CONFIG.admin_sandbox.stars = newSize === 11 ? 5 : newSize === 15 ? 6 : 9;
+            DIFFICULTY_CONFIG.admin_sandbox.traps = newSize === 11 ? 2 : newSize === 15 ? 4 : 7;
+            selectedDifficulty = 'admin_sandbox';
+
+            updateAdminSizeButtonsUI(newSize);
+            initNewMaze();
+            showToast(`ปรับขนาด 2D Array เป็น ${newSize}×${newSize} เรียบร้อย!`);
+        }
+
+        function updateAdminSizeButtonsUI(activeSize) {
+            const labelEl = document.getElementById('adminHudGridLabel');
+            if (labelEl) labelEl.textContent = `Admin Sandbox (${activeSize}×${activeSize})`;
+
+            [11, 15, 21].forEach(sz => {
+                const btn = document.getElementById(`adminSize-${sz}`);
+                if (!btn) return;
+                if (sz === activeSize) {
+                    btn.className = 'admin-size-btn px-2 py-0.5 rounded-lg text-[11px] font-mono-code font-bold bg-amber-400 text-slate-900 shadow-xs cursor-pointer';
+                } else {
+                    btn.className = 'admin-size-btn px-2 py-0.5 rounded-lg text-[11px] font-mono-code font-bold text-slate-600 hover:bg-slate-100 cursor-pointer';
+                }
+            });
+        }
+
+        /**
+         * =====================================================================
+         * 2. ระบบบัญชีผู้ใช้ & LEADERBOARD (LOCALSTORAGE)
+         * =====================================================================
+         */
+        const STORAGE_USERS_KEY = 'real_escape_me_users_v1';
+        let authMode = 'login';
+        let currentUser = null;
+
+        function initDefaultAccounts() {
+            if (!localStorage.getItem(STORAGE_USERS_KEY)) {
+                const defaultUsers = [
+                    { username: 'admin', password: 'admin123', role: 'ADMIN', highScore: 1450, wins: 4 },
+                    { username: 'player1', password: '1234', role: 'PLAYER', highScore: 720, wins: 2 }
+                ];
+                localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(defaultUsers));
+            }
+        }
+
+        function getUsers() {
+            initDefaultAccounts();
+            return JSON.parse(localStorage.getItem(STORAGE_USERS_KEY) || '[]');
+        }
+
+        function saveUsers(users) {
+            localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
+        }
+
+        function switchAuthTab(mode) {
+            authMode = mode;
+            const loginBtn = document.getElementById('tabLoginBtn');
+            const regBtn = document.getElementById('tabRegisterBtn');
+            const submitBtn = document.getElementById('authSubmitBtn');
+            document.getElementById('authErrorMsg').classList.add('hidden');
+
+            if (mode === 'login') {
+                loginBtn.className = 'py-2 text-xs font-bold rounded-xl bg-white text-sky-600 shadow-sm transition cursor-pointer';
+                regBtn.className = 'py-2 text-xs font-semibold rounded-xl text-slate-500 hover:text-slate-800 transition cursor-pointer';
+                submitBtn.innerHTML = `<i class="fa-solid fa-right-to-bracket"></i><span>เข้าสู่ระบบ</span>`;
+            } else {
+                regBtn.className = 'py-2 text-xs font-bold rounded-xl bg-white text-sky-600 shadow-sm transition cursor-pointer';
+                loginBtn.className = 'py-2 text-xs font-semibold rounded-xl text-slate-500 hover:text-slate-800 transition cursor-pointer';
+                submitBtn.innerHTML = `<i class="fa-solid fa-user-plus"></i><span>สมัครสมาชิกและไปต่อ</span>`;
+            }
+        }
+
+        function handleAuthSubmit(e) {
+            e.preventDefault();
+            const username = document.getElementById('authUsername').value.trim();
+            const password = document.getElementById('authPassword').value.trim();
+            const users = getUsers();
+
+            if (authMode === 'login') {
+                const found = users.find(u => u.username.toLowerCase() === username.toLowerCase() && u.password === password);
+                if (!found) {
+                    showAuthError('ชื่อผู้เล่นหรือรหัสผ่านไม่ถูกต้อง');
+                    return;
+                }
+                loginSuccess(found);
+            } else {
+                if (username.length < 3 || password.length < 4) {
+                    showAuthError('ชื่อผู้เล่นต้องมี 3 ตัวอักษรขึ้นไป และรหัสผ่าน 4 ตัวขึ้นไป');
+                    return;
+                }
+                if (users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+                    showAuthError('ชื่อผู้เล่นนี้ถูกใช้งานแล้ว กรุณาใช้ชื่ออื่น');
+                    return;
+                }
+                const newUser = { username, password, role: 'PLAYER', highScore: 0, wins: 0 };
+                users.push(newUser);
+                saveUsers(users);
+                loginSuccess(newUser);
+                showToast(`ยินดีต้อนรับคุณ ${username}!`);
+            }
+        }
+
+        function quickLogin(username, password) {
+            document.getElementById('authUsername').value = username;
+            document.getElementById('authPassword').value = password;
+            switchAuthTab('login');
+            const users = getUsers();
+            const found = users.find(u => u.username === username && u.password === password);
+            if (found) loginSuccess(found);
+        }
+
+        function showAuthError(msg) {
+            const box = document.getElementById('authErrorMsg');
+            document.getElementById('authErrorText').textContent = msg;
+            box.classList.remove('hidden');
+        }
+
+        function loginSuccess(user) {
+            currentUser = user;
+
+            // อัปเดตข้อมูลบัญชีผู้ใช้บนแถบด้านบน (Header)
+            document.getElementById('headerUsername').textContent = user.username;
+            const headerRole = document.getElementById('headerRoleBadge');
+            const adminBtn = document.getElementById('toggleAdminPanelBtn');
+            const changeModeBtn = document.getElementById('changeModeBtn');
+            const playerDiffSwitcher = document.getElementById('playerDifficultySwitcher');
+            const adminBadgeHUD = document.getElementById('adminModeBadgeHUD');
+
+            if (user.role === 'ADMIN') {
+                headerRole.textContent = 'ADMIN';
+                headerRole.className = 'text-[10px] font-mono-code font-bold text-amber-600';
+                adminBtn.classList.remove('hidden');
+                adminBtn.classList.add('flex');
+                if (changeModeBtn) changeModeBtn.classList.add('hidden');
+                if (playerDiffSwitcher) playerDiffSwitcher.classList.add('hidden');
+                if (adminBadgeHUD) {
+                    adminBadgeHUD.classList.remove('hidden');
+                    adminBadgeHUD.classList.add('flex');
+                }
+                enterAdminSandboxDirectly();
+            } else {
+                headerRole.textContent = 'PLAYER';
+                headerRole.className = 'text-[10px] font-mono-code font-bold text-emerald-600';
+                adminBtn.classList.add('hidden');
+                adminBtn.classList.remove('flex');
+                if (changeModeBtn) changeModeBtn.classList.remove('hidden');
+                if (playerDiffSwitcher) playerDiffSwitcher.classList.remove('hidden');
+                if (adminBadgeHUD) {
+                    adminBadgeHUD.classList.add('hidden');
+                    adminBadgeHUD.classList.remove('flex');
+                }
+                setAdminDrawerState(false);
+                showModeSelectScreen();
+            }
+        }
+
+        function showModeSelectScreen() {
+            if (!currentUser) return;
+            isPlayingScreenActive = false;
+            clearInterval(timerInterval);
+
+            document.getElementById('modeScreenUsername').textContent = currentUser.username;
+            document.getElementById('modeScreenHighScore').textContent = currentUser.highScore || 0;
+            const roleBadge = document.getElementById('modeScreenRoleBadge');
+            roleBadge.textContent = currentUser.role || 'PLAYER';
+            roleBadge.className = currentUser.role === 'ADMIN'
+                ? 'text-[10px] font-mono-code font-bold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full'
+                : 'text-[10px] font-mono-code font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full';
+
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('authScreen').classList.remove('flex');
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('flex');
+
+            const modeScreen = document.getElementById('modeSelectScreen');
+            modeScreen.classList.remove('hidden');
+            modeScreen.classList.add('flex');
+        }
+
+        function logoutUser() {
+            currentUser = null;
+            isPlayingScreenActive = false;
+            clearInterval(timerInterval);
+            heldKeys.clear();
+            setAdminDrawerState(false);
+
+            document.getElementById('modeSelectScreen').classList.add('hidden');
+            document.getElementById('modeSelectScreen').classList.remove('flex');
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('flex');
+
+            const authScreen = document.getElementById('authScreen');
+            authScreen.classList.remove('hidden');
+            authScreen.classList.add('flex');
+            document.getElementById('authPassword').value = '';
+            showToast('ออกจากระบบเรียบร้อยแล้ว');
+        }
+
+        function updateUserHighScore(finalScore) {
+            if (!currentUser) return;
+            const users = getUsers();
+            const idx = users.findIndex(u => u.username === currentUser.username);
+            if (idx !== -1) {
+                users[idx].wins = (users[idx].wins || 0) + 1;
+                if (finalScore > (users[idx].highScore || 0)) {
+                    users[idx].highScore = finalScore;
+                }
+                saveUsers(users);
+                currentUser = users[idx];
+            }
+        }
+
+        function openLeaderboardModal() {
+            const users = getUsers().sort((a, b) => (b.highScore || 0) - (a.highScore || 0));
+            const listEl = document.getElementById('leaderboardList');
+
+            listEl.innerHTML = users.map((u, i) => {
+                const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`;
+                const isMe = currentUser && u.username === currentUser.username;
+                const roleTag = u.role === 'ADMIN'
+                    ? `<span class="text-[10px] font-mono-code bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded font-bold">ADMIN</span>`
+                    : `<span class="text-[10px] font-mono-code bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded font-bold">PLAYER</span>`;
+
+                return `
+                    <div class="flex items-center justify-between p-3 rounded-2xl border ${isMe ? 'bg-amber-50 border-amber-300' : 'bg-slate-50 border-slate-200/80'}">
+                        <div class="flex items-center gap-3">
+                            <span class="w-7 text-center font-bold text-sm ${i < 3 ? 'text-xl' : 'text-slate-400 font-mono-code'}">${medal}</span>
+                            <div>
+                                <div class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                    <span>${u.username}</span>
+                                    ${roleTag}
+                                    ${isMe ? '<span class="text-[10px] text-emerald-600 font-bold">(คุณ)</span>' : ''}
+                                </div>
+                                <div class="text-[11px] text-slate-500">ผ่านด่านสำเร็จ: ${u.wins || 0} ครั้ง</div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-brand text-lg font-bold text-amber-500">${u.highScore || 0}</div>
+                            <div class="text-[10px] text-slate-400 font-semibold">HIGH SCORE</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            toggleModal('leaderboardModal', true);
+        }
+
+        /**
+         * =====================================================================
+         * 3. ADMIN DRAWER & CHEATS
+         * =====================================================================
+         */
+        let isAdminDrawerOpen = false;
+
+        function toggleAdminDrawer() {
+            if (!currentUser || currentUser.role !== 'ADMIN') return;
+            setAdminDrawerState(!isAdminDrawerOpen);
+        }
+
+        function setAdminDrawerState(open) {
+            isAdminDrawerOpen = open;
+            const workspace = document.getElementById('workspaceGrid');
+            const playerBox = document.getElementById('playerGameContainer');
+            const adminDrawer = document.getElementById('adminDrawer');
+
+            if (open) {
+                workspace.className = 'grid grid-cols-1 lg:grid-cols-12 gap-4 items-start';
+                playerBox.className = 'lg:col-span-6 w-full bg-white/95 backdrop-blur-md border-2 border-sky-100 rounded-3xl p-4 sm:p-5 shadow-xl flex flex-col gap-3.5';
+                adminDrawer.classList.remove('hidden');
+                adminDrawer.classList.add('lg:col-span-6', 'flex');
+            } else {
+                workspace.className = 'grid grid-cols-1 gap-4 items-start';
+                playerBox.className = 'max-w-2xl w-full mx-auto bg-white/95 backdrop-blur-md border-2 border-sky-100 rounded-3xl p-4 sm:p-5 shadow-xl flex flex-col gap-3.5';
+                adminDrawer.classList.add('hidden');
+                adminDrawer.classList.remove('lg:col-span-6', 'flex');
+            }
+            setTimeout(resizeCanvas, 50);
+        }
+
+        function adminGiveKey() {
+            if (!currentUser || currentUser.role !== 'ADMIN' || isGameOver) return;
+            hasKey = true;
+            for (let r = 0; r < gridSize; r++) {
+                for (let c = 0; c < gridSize; c++) {
+                    if (maze[r][c] === CELL_KEY) maze[r][c] = CELL_PATH;
+                }
+            }
+            playSound('key');
+            spawnFloatingText(visualPos.col, visualPos.row, 'KEY UNLOCKED!', '#f59e0b');
+            renderArrayInspector();
+            updateAllHUD();
+            showToast('Admin: เสกกุญแจทองเรียบร้อยแล้ว!');
+        }
+
+        function adminFullHeal() {
+            if (!currentUser || currentUser.role !== 'ADMIN' || isGameOver) return;
+            if (hp >= maxHp && maxHp < MAX_POSSIBLE_HP) {
+                maxHp++;
+                hp = maxHp;
+                showToast(`Admin: เพิ่มหัวใจสูงสุดเป็น ${maxHp} ดวง!`);
+            } else {
+                hp = maxHp;
+                showToast(`Admin: ฟื้นฟูพลังชีวิตเต็ม ${hp}/${maxHp} ดวง!`);
+            }
+            playSound('heart');
+            spawnFloatingText(visualPos.col, visualPos.row, `${hp}/${maxHp} ❤️`, '#ec4899');
+            updateAllHUD();
+        }
+
+        function toggleFogOfWar() {
+            fogOfWar = !fogOfWar;
+            showToast(fogOfWar ? 'เปิดหมอกบังตาแล้ว' : 'ปิดหมอกบังตาแล้ว');
+        }
+
+        /**
+         * =====================================================================
+         * 4. โครงสร้างข้อมูล 2D ARRAY & ระบบแอนิเมชันลื่นไหล 60FPS (SMOOTH LERP)
+         * =====================================================================
+         */
+        const CELL_PATH = 0;
+        const CELL_WALL = 1;
+        const CELL_PLAYER = 2;
+        const CELL_GOAL = 3;
+        const CELL_VISITED = 4;
+        const CELL_COIN = 5;
+        const CELL_KEY = 6;
+        const CELL_TRAP = 7;
+        const CELL_HEART = 8;
+
+        const BASE_STARTING_HP = 5;
+        const MAX_POSSIBLE_HP = 8;
+
+        let gridSize = 17;
+        let maze = [];
+        let initialMazeBackup = [];
+        let playerPos = { row: 1, col: 1 };
+        let goalPos = { row: 15, col: 15 };
+
+        // ตัวแปรสำหรับแอนิเมชันลื่นไหล 60fps
+        let visualPos = { row: 1, col: 1 };
+        let playerFacing = { dr: 0, dc: 1 };
+        let playerHopProgress = 0; // 0 -> 1 สำหรับจังหวะกระโดดเด้งดึ๋งตอนก้าว
+        let screenShakeTime = 0;
+        let particles = [];
+        let floatingTexts = [];
+        let heldKeys = new Set();
+        let lastMoveTimestamp = 0;
+
+        let hp = BASE_STARTING_HP;
+        let maxHp = BASE_STARTING_HP;
+        let hasKey = false;
+        let score = 0;
+        let steps = 0;
+        let moveHistoryStack = [];
+        let fogOfWar = true;
+        let fogRadius = 3.6;
+        let isTimeAttack = false;
+        let secondsCounter = 0;
+        let timerInterval = null;
+        let isGameOver = false;
+        let isAnimating = false;
+        let soundEnabled = true;
+
+        let exploredNodes = [];
+        let solutionPath = [];
+        let activeEditorBrush = 1;
+
+        const canvas = document.getElementById('mazeCanvas');
+        const ctx = canvas.getContext('2d');
+        const arrayGridContainer = document.getElementById('arrayGridContainer');
+
+        // ระบบเสียง Web Audio API โทนสดใสน่ารัก
+        let audioCtx = null;
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                const now = audioCtx.currentTime;
+
+                if (type === 'step') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(420, now);
+                    osc.frequency.exponentialRampToValueAtTime(580, now + 0.055);
+                    gain.gain.setValueAtTime(0.05, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+                    osc.start(now);
+                    osc.stop(now + 0.055);
+                } else if (type === 'wall') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(160, now);
+                    osc.frequency.exponentialRampToValueAtTime(110, now + 0.07);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+                    osc.start(now);
+                    osc.stop(now + 0.07);
+                } else if (type === 'coin') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(784, now);
+                    osc.frequency.setValueAtTime(1046.5, now + 0.06);
+                    gain.gain.setValueAtTime(0.11, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                    osc.start(now);
+                    osc.stop(now + 0.22);
+                } else if (type === 'heart') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(659.25, now);
+                    osc.frequency.setValueAtTime(880, now + 0.07);
+                    osc.frequency.setValueAtTime(1174.66, now + 0.14);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+                    osc.start(now);
+                    osc.stop(now + 0.28);
+                } else if (type === 'key') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(587.33, now);
+                    osc.frequency.setValueAtTime(783.99, now + 0.08);
+                    osc.frequency.setValueAtTime(1174.66, now + 0.16);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+                    osc.start(now);
+                    osc.stop(now + 0.34);
+                } else if (type === 'trap') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(95, now + 0.22);
+                    gain.gain.setValueAtTime(0.11, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                    osc.start(now);
+                    osc.stop(now + 0.22);
+                } else if (type === 'win') {
+                    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((freq, idx) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        o.type = 'sine';
+                        o.frequency.setValueAtTime(freq, now + idx * 0.09);
+                        g.gain.setValueAtTime(0.12, now + idx * 0.09);
+                        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.26);
+                        o.start(now + idx * 0.09);
+                        o.stop(now + idx * 0.09 + 0.26);
+                    });
+                }
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('soundToggleBtn');
+            btn.innerHTML = soundEnabled
+                ? `<i class="fa-solid fa-volume-high"></i>`
+                : `<i class="fa-solid fa-volume-xmark text-slate-400"></i>`;
+        }
+
+        function initNewMaze() {
+            if (isAnimating) return;
+
+            const cfg = DIFFICULTY_CONFIG[selectedDifficulty];
+            gridSize = cfg.gridSize;
+            fogOfWar = cfg.fogOfWar;
+            fogRadius = cfg.fogRadius;
+            isTimeAttack = cfg.timeAttack;
+            isGameOver = false;
+            clearPathVisualization(false);
+
+            // สุ่มสร้างเขาวงกตและตรวจสอบด้วย BFS จนกว่าจะมั่นใจว่าประตู (3) ไม่ขวางทางไปกุญแจ (6)
+            let validMazeGenerated = false;
+            let attempts = 0;
+
+            while (!validMazeGenerated && attempts < 20) {
+                attempts++;
+                maze = Array.from({ length: gridSize }, () => Array(gridSize).fill(CELL_WALL));
+                generateMazeDFS(1, 1);
+
+                playerPos = { row: 1, col: 1 };
+                visualPos = { row: 1, col: 1 };
+                maze[playerPos.row][playerPos.col] = CELL_PLAYER;
+
+                // 1. คำนวณระยะห่าง BFS จากจุดเริ่มต้น (1, 1) ไปยังทุกช่องทางเดิน
+                const distFromStart = computeBFSDistances(playerPos, false);
+
+                // คัดเลือกช่องที่เป็นทางตัน (Dead-end: มีทางออกทางเดียว) และอยู่ไกลจากจุดเริ่มต้นเพื่อวางประตูทางออก (3)
+                const deadEnds = [];
+                const farWalkable = [];
+                for (let r = 1; r < gridSize - 1; r++) {
+                    for (let c = 1; c < gridSize - 1; c++) {
+                        if (r === playerPos.row && c === playerPos.col) continue;
+                        if (maze[r][c] === CELL_PATH && distFromStart[r][c] !== Infinity) {
+                            const openNeighbors = countWalkableNeighbors(r, c);
+                            if (openNeighbors === 1) {
+                                deadEnds.push({ row: r, col: c, dist: distFromStart[r][c] });
+                            }
+                            farWalkable.push({ row: r, col: c, dist: distFromStart[r][c] });
+                        }
+                    }
+                }
+
+                // เรียงจากไกลสุดไปใกล้สุด แล้วเลือกวางประตูทางออก (3) ที่ปลายทางตันที่ไกลที่สุด
+                deadEnds.sort((a, b) => b.dist - a.dist);
+                farWalkable.sort((a, b) => b.dist - a.dist);
+
+                const chosenGoal = deadEnds.length > 0 ? deadEnds[0] : farWalkable[0];
+                if (!chosenGoal) continue;
+
+                goalPos = { row: chosenGoal.row, col: chosenGoal.col };
+                maze[goalPos.row][goalPos.col] = CELL_GOAL;
+
+                // 2. รัน BFS รอบที่สองจากจุดเริ่มต้น โดยถือว่าทั้ง "กำแพง (1)" และ "ประตูที่ถูกล็อก (3)" เป็นสิ่งกีดขวางที่เดินผ่านไม่ได้
+                const distWithoutGoal = computeBFSDistances(playerPos, true);
+
+                // 3. คัดเลือกตำแหน่งวางกุญแจ (6) เฉพาะจากช่องที่เดินไปถึงได้จริงโดยไม่ผ่านประตูทางออก
+                const keyDeadEnds = [];
+                const keyCandidates = [];
+                for (let r = 1; r < gridSize - 1; r++) {
+                    for (let c = 1; c < gridSize - 1; c++) {
+                        if (maze[r][c] === CELL_PATH && distWithoutGoal[r][c] !== Infinity) {
+                            const d = distWithoutGoal[r][c];
+                            if (countWalkableNeighbors(r, c) === 1) {
+                                keyDeadEnds.push({ row: r, col: c, dist: d });
+                            }
+                            keyCandidates.push({ row: r, col: c, dist: d });
+                        }
+                    }
+                }
+
+                keyDeadEnds.sort((a, b) => b.dist - a.dist);
+                keyCandidates.sort((a, b) => b.dist - a.dist);
+
+                const chosenKey = keyDeadEnds.length > 0 ? keyDeadEnds[0] : keyCandidates[0];
+                if (!chosenKey) continue;
+
+                maze[chosenKey.row][chosenKey.col] = CELL_KEY;
+
+                // 4. ยืนยันซ้ำด้วย BFS ว่าเมื่อเก็บกุญแจแล้ว สามารถเดินจากกุญแจไปถึงประตูทางออกได้จริง
+                const pathFromKeyToGoal = computeBFS({ row: chosenKey.row, col: chosenKey.col }, goalPos).path;
+                if (pathFromKeyToGoal.length > 0) {
+                    validMazeGenerated = true;
+                }
+            }
+
+            // หาเส้นทางหลัก (Start -> Key) เพื่อกันไม่ให้สุ่มวางกับดัก (7) ขวางทางหลัก
+            const keyLocation = findCellWithValue(CELL_KEY);
+            const mainPathToKey = keyLocation ? computeBFS(playerPos, keyLocation).path : [];
+            const protectedKeyPathSet = new Set(mainPathToKey.map(p => `${p.row},${p.col}`));
+
+            placeItemsRandomly(CELL_COIN, cfg.stars, null);
+            placeItemsRandomly(CELL_TRAP, cfg.traps, protectedKeyPathSet);
+            placeItemsRandomly(CELL_HEART, cfg.hearts, null);
+
+            initialMazeBackup = maze.map(row => [...row]);
+            particles = [];
+            floatingTexts = [];
+
+            resetPlayerState(cfg);
+            startTimer();
+            resizeCanvas();
+            renderArrayInspector();
+            updateAllHUD();
+            logAlgorithm(`Loaded ${cfg.label} (${gridSize}x${gridSize}) • Verified unobstructed Key path`);
+        }
+
+        function generateMazeDFS(r, c) {
+            maze[r][c] = CELL_PATH;
+            const directions = [
+                { dr: -2, dc: 0 },
+                { dr: 2, dc: 0 },
+                { dr: 0, dc: -2 },
+                { dr: 0, dc: 2 }
+            ].sort(() => Math.random() - 0.5);
+
+            for (const { dr, dc } of directions) {
+                const nr = r + dr;
+                const nc = c + dc;
+                if (nr > 0 && nr < gridSize - 1 && nc > 0 && nc < gridSize - 1 && maze[nr][nc] === CELL_WALL) {
+                    maze[r + dr / 2][c + dc / 2] = CELL_PATH;
+                    generateMazeDFS(nr, nc);
+                }
+            }
+        }
+
+        function computeBFSDistances(startPos, treatGoalAsWall = false) {
+            const dist = Array.from({ length: gridSize }, () => Array(gridSize).fill(Infinity));
+            const queue = [{ row: startPos.row, col: startPos.col }];
+            dist[startPos.row][startPos.col] = 0;
+            const dirs = [{ dr: -1, dc: 0 }, { dr: 1, dc: 0 }, { dr: 0, dc: -1 }, { dr: 0, dc: 1 }];
+
+            while (queue.length > 0) {
+                const curr = queue.shift();
+                for (const { dr, dc } of dirs) {
+                    const nr = curr.row + dr;
+                    const nc = curr.col + dc;
+                    if (nr >= 0 && nr < gridSize && nc >= 0 && nc < gridSize && dist[nr][nc] === Infinity) {
+                        const cellVal = maze[nr][nc];
+                        if (cellVal === CELL_WALL) continue;
+                        if (treatGoalAsWall && cellVal === CELL_GOAL) continue;
+                        dist[nr][nc] = dist[curr.row][curr.col] + 1;
+                        queue.push({ row: nr, col: nc });
+                    }
+                }
+            }
+            return dist;
+        }
+
+        function countWalkableNeighbors(r, c) {
+            let count = 0;
+            const dirs = [{ dr: -1, dc: 0 }, { dr: 1, dc: 0 }, { dr: 0, dc: -1 }, { dr: 0, dc: 1 }];
+            for (const { dr, dc } of dirs) {
+                const nr = r + dr;
+                const nc = c + dc;
+                if (nr >= 0 && nr < gridSize && nc >= 0 && nc < gridSize && maze[nr][nc] !== CELL_WALL) {
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        function setAdminFogMode(mode, notify = true) {
+            if (!currentUser || currentUser.role !== 'ADMIN') return;
+
+            const statusDot = document.getElementById('adminFogStatusDot');
+            const statusBadge = document.getElementById('adminFogStatusBadge');
+            const btnOff = document.getElementById('fogBtn-off');
+            const btnMed = document.getElementById('fogBtn-medium');
+            const btnHeavy = document.getElementById('fogBtn-heavy');
+
+            const inactiveCls = 'px-2 py-1 rounded-md text-[11px] font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+            if (btnOff) btnOff.className = inactiveCls;
+            if (btnMed) btnMed.className = inactiveCls;
+            if (btnHeavy) btnHeavy.className = inactiveCls;
+
+            if (mode === 'off') {
+                fogOfWar = false;
+                fogRadius = 99;
+                DIFFICULTY_CONFIG.admin_sandbox.fogOfWar = false;
+                DIFFICULTY_CONFIG.admin_sandbox.fogRadius = 99;
+                if (btnOff) btnOff.className = 'px-2 py-1 rounded-md text-[11px] font-bold bg-emerald-500 text-white shadow-xs transition cursor-pointer';
+                if (statusDot) statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+                if (statusBadge) {
+                    statusBadge.className = 'text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full';
+                    statusBadge.textContent = 'ปิดหมอก (สว่างทั้งแมพ)';
+                }
+                logAlgorithm('Fog of War: OFF (Full Map Visibility)');
+                if (notify) showToast('ปิดหมอกบังตาแล้ว (มองเห็นสว่างทั้งแมพ)');
+            } else if (mode === 'medium') {
+                fogOfWar = true;
+                fogRadius = 4.0;
+                DIFFICULTY_CONFIG.admin_sandbox.fogOfWar = true;
+                DIFFICULTY_CONFIG.admin_sandbox.fogRadius = 4.0;
+                if (btnMed) btnMed.className = 'px-2 py-1 rounded-md text-[11px] font-bold bg-indigo-500 text-white shadow-xs transition cursor-pointer';
+                if (statusDot) statusDot.className = 'w-2.5 h-2.5 rounded-full bg-indigo-500 animate-pulse';
+                if (statusBadge) {
+                    statusBadge.className = 'text-[10px] font-bold bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full';
+                    statusBadge.textContent = 'เปิดหมอกปานกลาง (รัศมี 4 ช่อง)';
+                }
+                logAlgorithm('Fog of War: MEDIUM (Radius = 4.0 cells)');
+                if (notify) showToast('เปิดหมอกบังตาปานกลาง (รัศมี 4 ช่อง)');
+            } else if (mode === 'heavy') {
+                fogOfWar = true;
+                fogRadius = 2.5;
+                DIFFICULTY_CONFIG.admin_sandbox.fogOfWar = true;
+                DIFFICULTY_CONFIG.admin_sandbox.fogRadius = 2.5;
+                if (btnHeavy) btnHeavy.className = 'px-2 py-1 rounded-md text-[11px] font-bold bg-purple-600 text-white shadow-xs transition cursor-pointer';
+                if (statusDot) statusDot.className = 'w-2.5 h-2.5 rounded-full bg-purple-600 animate-pulse';
+                if (statusBadge) {
+                    statusBadge.className = 'text-[10px] font-bold bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full';
+                    statusBadge.textContent = 'เปิดหมอกหนา (รัศมี 2.5 ช่อง)';
+                }
+                logAlgorithm('Fog of War: HEAVY (Radius = 2.5 cells)');
+                if (notify) showToast('เปิดหมอกบังตาหนา (รัศมี 2.5 ช่อง)');
+            }
+        }
+
+        function placeItemsRandomly(itemValue, count, protectedSet = null) {
+            const emptyCells = [];
+            for (let r = 1; r < gridSize - 1; r++) {
+                for (let c = 1; c < gridSize - 1; c++) {
+                    if (maze[r][c] === CELL_PATH) {
+                        if (itemValue === CELL_TRAP) {
+                            if (Math.abs(r - 1) + Math.abs(c - 1) <= 2) continue;
+                            if (protectedSet && protectedSet.has(`${r},${c}`)) continue;
+                        }
+                        emptyCells.push({ r, c });
+                    }
+                }
+            }
+            for (let i = 0; i < count && emptyCells.length > 0; i++) {
+                const idx = Math.floor(Math.random() * emptyCells.length);
+                const { r, c } = emptyCells.splice(idx, 1)[0];
+                maze[r][c] = itemValue;
+            }
+        }
+
+        function movePlayer(dRow, dCol) {
+            if (isGameOver || isAnimating || !currentUser || !isPlayingScreenActive) return;
+
+            playerFacing = { dr: dRow, dc: dCol };
+            const newRow = playerPos.row + dRow;
+            const newCol = playerPos.col + dCol;
+            if (newRow < 0 || newRow >= gridSize || newCol < 0 || newCol >= gridSize) return;
+
+            const targetVal = maze[newRow][newCol];
+
+            if (targetVal === CELL_WALL) {
+                playSound('wall');
+                playerHopProgress = 0.4;
+                logAlgorithm(`Blocked by wall at maze[${newRow}][${newCol}] == 1`);
+                return;
+            }
+
+            if (targetVal === CELL_GOAL && !hasKey) {
+                playSound('wall');
+                spawnFloatingText(newCol, newRow, 'ต้องหากุญแจ 🔑!', '#f43f5e');
+                showToast('ประตูถูกล็อก! ต้องเก็บกุญแจทอง (🔑) ก่อน', 'warning');
+                return;
+            }
+
+            moveHistoryStack.push({
+                mazeSnapshot: maze.map(row => [...row]),
+                playerPos: { ...playerPos },
+                hp,
+                maxHp,
+                hasKey,
+                score,
+                steps
+            });
+
+            // สร้างฝุ่นละอองน่ารักตอนก้าวเดิน
+            spawnParticles(playerPos.col + 0.5, playerPos.row + 0.5, '#cbd5e1', 5);
+
+            if (targetVal === CELL_COIN) {
+                score += 100;
+                playSound('coin');
+                spawnParticles(newCol + 0.5, newRow + 0.5, '#facc15', 14);
+                spawnFloatingText(newCol, newRow, '+100 ⭐', '#eab308');
+            } else if (targetVal === CELL_HEART) {
+                playSound('heart');
+                spawnParticles(newCol + 0.5, newRow + 0.5, '#f43f5e', 16);
+                if (hp < maxHp) {
+                    hp++;
+                    score += 80;
+                    spawnFloatingText(newCol, newRow, '+1 HP ❤️', '#e11d48');
+                } else if (maxHp < MAX_POSSIBLE_HP) {
+                    maxHp++;
+                    hp = maxHp;
+                    score += 120;
+                    spawnFloatingText(newCol, newRow, `MAX HP ${maxHp}! ❤️`, '#db2777');
+                    showToast(`เยี่ยมเลย! เพิ่มหัวใจสูงสุดเป็น ${maxHp} ดวง!`);
+                } else {
+                    score += 200;
+                    spawnFloatingText(newCol, newRow, 'FULL! +200', '#ec4899');
+                }
+            } else if (targetVal === CELL_KEY) {
+                hasKey = true;
+                score += 150;
+                playSound('key');
+                spawnParticles(newCol + 0.5, newRow + 0.5, '#fbbf24', 18);
+                spawnFloatingText(newCol, newRow, 'KEY! +150', '#d97706');
+                showToast('เก็บกุญแจทองสำเร็จ! ประตูทางออกเปิดแล้ว');
+            } else if (targetVal === CELL_TRAP) {
+                hp = Math.max(0, hp - 1);
+                score = Math.max(0, score - 50);
+                screenShakeTime = 0.28;
+                playSound('trap');
+                spawnParticles(newCol + 0.5, newRow + 0.5, '#f43f5e', 14);
+                spawnFloatingText(newCol, newRow, '-1 HP 💥', '#e11d48');
+            } else {
+                playSound('step');
+            }
+
+            maze[playerPos.row][playerPos.col] = CELL_VISITED;
+            playerPos = { row: newRow, col: newCol };
+            maze[newRow][newCol] = CELL_PLAYER;
+            steps++;
+            playerHopProgress = 1.0;
+
+            clearPathVisualization(false);
+            renderArrayInspector();
+            updateAllHUD();
+
+            if (hp <= 0) {
+                finishGame(false, 'พลังชีวิตหมดลงแล้ว ลองใหม่อีกครั้งนะ!');
+                return;
+            }
+
+            if (newRow === goalPos.row && newCol === goalPos.col && hasKey) {
+                const diffBonus = selectedDifficulty === 'hard' ? 300 : selectedDifficulty === 'medium' ? 150 : 50;
+                const timeBonus = isTimeAttack ? secondsCounter * 8 : Math.max(0, 240 - secondsCounter * 2);
+                score += 200 + diffBonus + timeBonus;
+                updateAllHUD();
+                playSound('win');
+                spawnParticles(newCol + 0.5, newRow + 0.5, '#34d399', 28);
+                finishGame(true, `ผ่าน${DIFFICULTY_CONFIG[selectedDifficulty].label}สำเร็จ! โบนัสรวม +${diffBonus + timeBonus} คะแนน`);
+                return;
+            }
+
+            logAlgorithm(`Moved to maze[${newRow}][${newCol}] = 2`);
+        }
+
+        function undoMove() {
+            if (moveHistoryStack.length === 0 || isGameOver || isAnimating) return;
+            const prev = moveHistoryStack.pop();
+            maze = prev.mazeSnapshot;
+            playerPos = prev.playerPos;
+            hp = prev.hp;
+            maxHp = prev.maxHp;
+            hasKey = prev.hasKey;
+            score = prev.score;
+            steps = prev.steps;
+            playerHopProgress = 0.7;
+
+            playSound('step');
+            clearPathVisualization(false);
+            renderArrayInspector();
+            updateAllHUD();
+        }
+
+        function resetCurrentMaze() {
+            if (isAnimating) return;
+            maze = initialMazeBackup.map(row => [...row]);
+            playerPos = { row: 1, col: 1 };
+            visualPos = { row: 1, col: 1 };
+            isGameOver = false;
+            particles = [];
+            floatingTexts = [];
+            clearPathVisualization(false);
+            resetPlayerState(DIFFICULTY_CONFIG[selectedDifficulty]);
+            startTimer();
+            renderArrayInspector();
+            updateAllHUD();
+        }
+
+        /**
+         * =====================================================================
+         * 5. ระบบอนุภาค (PARTICLES) & 60FPS RENDER LOOP
+         * =====================================================================
+         */
+        function spawnParticles(gridX, gridY, color, count) {
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 0.03 + Math.random() * 0.08;
+                particles.push({
+                    x: gridX,
+                    y: gridY,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    life: 1.0,
+                    decay: 0.03 + Math.random() * 0.025,
+                    size: 0.08 + Math.random() * 0.08,
+                    color
+                });
+            }
+        }
+
+        function spawnFloatingText(col, row, text, color) {
+            floatingTexts.push({
+                x: col + 0.5,
+                y: row + 0.2,
+                text,
+                color,
+                life: 1.0
+            });
+        }
+
+        let lastFrameTime = performance.now();
+        function gameRenderLoop(now) {
+            const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+            lastFrameTime = now;
+
+            // รองรับการกดปุ่มค้างเพื่อเดินต่อเนื่องอย่างนุ่มนวล
+            if (currentUser && isPlayingScreenActive && !isGameOver && !isAnimating && heldKeys.size > 0) {
+                if (now - lastMoveTimestamp > 145) {
+                    if (heldKeys.has('arrowup') || heldKeys.has('w')) { movePlayer(-1, 0); lastMoveTimestamp = now; }
+                    else if (heldKeys.has('arrowdown') || heldKeys.has('s')) { movePlayer(1, 0); lastMoveTimestamp = now; }
+                    else if (heldKeys.has('arrowleft') || heldKeys.has('a')) { movePlayer(0, -1); lastMoveTimestamp = now; }
+                    else if (heldKeys.has('arrowright') || heldKeys.has('d')) { movePlayer(0, 1); lastMoveTimestamp = now; }
+                }
+            }
+
+            // คำนวณ Smooth Lerp สำหรับพิกัดผู้เล่น
+            const lerpSpeed = 18 * dt;
+            visualPos.row += (playerPos.row - visualPos.row) * Math.min(1, lerpSpeed);
+            visualPos.col += (playerPos.col - visualPos.col) * Math.min(1, lerpSpeed);
+
+            if (playerHopProgress > 0) {
+                playerHopProgress = Math.max(0, playerHopProgress - dt * 4.5);
+            }
+            if (screenShakeTime > 0) {
+                screenShakeTime = Math.max(0, screenShakeTime - dt);
+            }
+
+            // อัปเดตอนุภาค
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= p.decay;
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+
+            // อัปเดตข้อความลอย
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ft.y -= dt * 1.3;
+                ft.life -= dt * 1.1;
+                if (ft.life <= 0) floatingTexts.splice(i, 1);
+            }
+
+            if (currentUser && isPlayingScreenActive && canvas.width > 0) {
+                drawSmoothMazeCanvas(now / 1000);
+            }
+
+            requestAnimationFrame(gameRenderLoop);
+        }
+
+        function drawSmoothMazeCanvas(timeSec) {
+            const size = canvas.width;
+            const cellSize = size / gridSize;
+
+            ctx.save();
+            // เอฟเฟกต์สั่นเบาๆ เมื่อโดนกับดัก
+            if (screenShakeTime > 0) {
+                const mag = screenShakeTime * 16;
+                ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+            }
+
+            ctx.clearRect(0, 0, size, size);
+
+            const exploredSet = new Set(exploredNodes.map(p => `${p.row},${p.col}`));
+            const solutionSet = new Set(solutionPath.map(p => `${p.row},${p.col}`));
+
+            // 1. วาดพื้นทางเดินและลวดลายตารางพาสเทลสดใส
+            for (let r = 0; r < gridSize; r++) {
+                for (let c = 0; c < gridSize; c++) {
+                    const x = c * cellSize;
+                    const y = r * cellSize;
+                    const val = maze[r][c];
+
+                    // พื้นทางเดินสลับสีครีมอ่อนๆ
+                    ctx.fillStyle = (r + c) % 2 === 0 ? '#fefce8' : '#fef9c3';
+                    ctx.fillRect(x, y, cellSize + 0.6, cellSize + 0.6);
+
+                    if (val === CELL_WALL) {
+                        // กำแพงพุ่มไม้สีเขียวสดใสมีมิติ 3D
+                        ctx.fillStyle = '#15803d'; // เงาฐานพุ่มไม้
+                        ctx.fillRect(x + 1, y + 2, cellSize - 2, cellSize - 2);
+
+                        ctx.fillStyle = '#22c55e'; // ตัวพุ่มไม้สีเขียวสด
+                        ctx.beginPath();
+                        ctx.roundRect(x + 1, y + 1, cellSize - 2, cellSize - 4, cellSize * 0.22);
+                        ctx.fill();
+
+                        // ไฮไลต์แสงแดดด้านบนพุ่มไม้
+                        ctx.fillStyle = '#86efac';
+                        ctx.beginPath();
+                        ctx.roundRect(x + 3, y + 2.5, cellSize - 6, cellSize * 0.25, cellSize * 0.12);
+                        ctx.fill();
+                        continue;
+                    }
+
+                    // รอยเท้าทางเดินที่เคยผ่าน
+                    if (val === CELL_VISITED) {
+                        ctx.fillStyle = 'rgba(251, 191, 36, 0.26)';
+                        ctx.beginPath();
+                        ctx.arc(x + cellSize / 2, y + cellSize / 2, cellSize * 0.16, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    // ไฮไลต์การค้นหาของ Admin (BFS / A*)
+                    if (exploredSet.has(`${r},${c}`)) {
+                        ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
+                        ctx.fillRect(x + 1, y + 1, cellSize - 2, cellSize - 2);
+                    }
+                    if (solutionSet.has(`${r},${c}`) && val !== CELL_PLAYER) {
+                        ctx.fillStyle = '#10b981';
+                        ctx.beginPath();
+                        ctx.arc(x + cellSize / 2, y + cellSize / 2, cellSize * 0.24, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    // ไอเทมต่างๆ พร้อมแอนิเมชันลอยขึ้นลงเบาๆ
+                    const bobOffset = Math.sin(timeSec * 4 + r + c) * (cellSize * 0.05);
+
+                    if (val === CELL_COIN) {
+                        ctx.font = `${Math.floor(cellSize * 0.6)}px sans-serif`;
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText('⭐', x + cellSize / 2, y + cellSize / 2 + bobOffset);
+                    } else if (val === CELL_KEY) {
+                        // วงแสงสีทองรอบกุญแจ
+                        ctx.fillStyle = 'rgba(250, 204, 21, 0.35)';
+                        ctx.beginPath();
+                        ctx.arc(x + cellSize / 2, y + cellSize / 2, cellSize * 0.38, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.font = `${Math.floor(cellSize * 0.64)}px sans-serif`;
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText('🔑', x + cellSize / 2, y + cellSize / 2 + bobOffset);
+                    } else if (val === CELL_TRAP) {
+                        ctx.font = `${Math.floor(cellSize * 0.6)}px sans-serif`;
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText('🌵', x + cellSize / 2, y + cellSize / 2 + 1);
+                    } else if (val === CELL_HEART) {
+                        ctx.fillStyle = 'rgba(244, 63, 94, 0.16)';
+                        ctx.beginPath();
+                        ctx.arc(x + cellSize / 2, y + cellSize / 2, cellSize * 0.34, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.font = `${Math.floor(cellSize * 0.58)}px sans-serif`;
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText('❤️', x + cellSize / 2, y + cellSize / 2 + bobOffset);
+                    } else if (val === CELL_GOAL) {
+                        ctx.fillStyle = hasKey ? 'rgba(16, 185, 129, 0.28)' : 'rgba(244, 63, 94, 0.18)';
+                        ctx.beginPath();
+                        ctx.roundRect(x + 2, y + 2, cellSize - 4, cellSize - 4, 8);
+                        ctx.fill();
+
+                        ctx.font = `${Math.floor(cellSize * 0.65)}px sans-serif`;
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(hasKey ? '🚪' : '🔒', x + cellSize / 2, y + cellSize / 2 + 1);
+                    }
+                }
+            }
+
+            // 2. วาดตัวละครผู้เล่นแบบลื่นไหล (Cute Explorer Blob) พร้อม Squash & Stretch
+            const px = (visualPos.col + 0.5) * cellSize;
+            const py = (visualPos.row + 0.5) * cellSize;
+            const hopLift = Math.sin(playerHopProgress * Math.PI) * (cellSize * 0.22);
+            const idleSquash = Math.sin(timeSec * 5) * 0.04;
+            const hopSquash = Math.sin(playerHopProgress * Math.PI) * 0.14;
+
+            const scaleX = 1 - hopSquash + idleSquash;
+            const scaleY = 1 + hopSquash - idleSquash;
+            const baseRadius = cellSize * 0.37;
+
+            // เงาใต้ตัวละคร
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.18)';
+            ctx.beginPath();
+            ctx.ellipse(px, py + baseRadius * 0.85, baseRadius * 0.78 * scaleX, baseRadius * 0.28, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // ตัวละครกลมสีเหลืองส้มสดใส
+            ctx.save();
+            ctx.translate(px, py - hopLift);
+            ctx.scale(scaleX, scaleY);
+
+            const bodyGrad = ctx.createRadialGradient(-baseRadius * 0.3, -baseRadius * 0.3, baseRadius * 0.1, 0, 0, baseRadius);
+            bodyGrad.addColorStop(0, '#fde047');
+            bodyGrad.addColorStop(0.65, '#f59e0b');
+            bodyGrad.addColorStop(1, '#ea580c');
+
+            ctx.fillStyle = bodyGrad;
+            ctx.beginPath();
+            ctx.arc(0, 0, baseRadius, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = Math.max(1.5, cellSize * 0.06);
+            ctx.stroke();
+
+            // ดวงตาน่ารักหันตามทิศทางการเดิน
+            const eyeOffsetX = playerFacing.dc * (baseRadius * 0.22);
+            const eyeOffsetY = playerFacing.dr * (baseRadius * 0.22);
+            const eyeSpread = baseRadius * 0.32;
+            const eyeRadius = baseRadius * 0.16;
+
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath();
+            ctx.arc(-eyeSpread + eyeOffsetX, -baseRadius * 0.08 + eyeOffsetY, eyeRadius, 0, Math.PI * 2);
+            ctx.arc(eyeSpread + eyeOffsetX, -baseRadius * 0.08 + eyeOffsetY, eyeRadius, 0, Math.PI * 2);
+            ctx.fill();
+
+            // ประกายตาวิ้งๆ
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(-eyeSpread + eyeOffsetX - eyeRadius * 0.3, -baseRadius * 0.12 + eyeOffsetY, eyeRadius * 0.42, 0, Math.PI * 2);
+            ctx.arc(eyeSpread + eyeOffsetX - eyeRadius * 0.3, -baseRadius * 0.12 + eyeOffsetY, eyeRadius * 0.42, 0, Math.PI * 2);
+            ctx.fill();
+
+            // แก้มชมพูระเรื่อ
+            ctx.fillStyle = 'rgba(244, 63, 94, 0.45)';
+            ctx.beginPath();
+            ctx.arc(-eyeSpread * 1.2 + eyeOffsetX, baseRadius * 0.18 + eyeOffsetY, eyeRadius * 0.85, 0, Math.PI * 2);
+            ctx.arc(eyeSpread * 1.2 + eyeOffsetX, baseRadius * 0.18 + eyeOffsetY, eyeRadius * 0.85, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+
+            // 3. วาดอนุภาคประกาย (Particles)
+            for (const p of particles) {
+                ctx.globalAlpha = Math.max(0, p.life);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x * cellSize, p.y * cellSize, p.size * cellSize, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1.0;
+
+            // 4. วาดหมอกบังตาแบบไล่เฉดนุ่มนวล (Smooth Fog of War) สำหรับโหมดกลางและโหมดยาก
+            if (fogOfWar && !isGameOver) {
+                const visionPx = fogRadius * cellSize;
+                const fogGrad = ctx.createRadialGradient(px, py, visionPx * 0.55, px, py, visionPx * 1.15);
+                fogGrad.addColorStop(0, 'rgba(240, 249, 255, 0)');
+                fogGrad.addColorStop(0.7, 'rgba(186, 230, 253, 0.82)');
+                fogGrad.addColorStop(1, 'rgba(125, 211, 252, 0.97)');
+
+                ctx.fillStyle = fogGrad;
+                ctx.fillRect(0, 0, size, size);
+            }
+
+            // 5. วาดข้อความคะแนนเด้งขึ้น (Floating Score Popups)
+            for (const ft of floatingTexts) {
+                ctx.globalAlpha = Math.max(0, ft.life);
+                ctx.font = `bold ${Math.max(12, Math.floor(cellSize * 0.44))}px Kanit, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 3;
+                ctx.strokeText(ft.text, ft.x * cellSize, ft.y * cellSize);
+                ctx.fillStyle = ft.color;
+                ctx.fillText(ft.text, ft.x * cellSize, ft.y * cellSize);
+            }
+            ctx.globalAlpha = 1.0;
+
+            ctx.restore();
+        }
+
+        /**
+         * =====================================================================
+         * 6. ADMIN MAP EDITOR, PATHFINDING & 2D ARRAY INSPECTOR
+         * =====================================================================
+         */
+        function selectEditorBrush(val, label) {
+            activeEditorBrush = val;
+            document.getElementById('activeBrushLabel').textContent = `แปรง: ${label}`;
+            document.querySelectorAll('.brush-btn').forEach(btn => btn.classList.remove('ring-2', 'ring-amber-400'));
+            const activeBtn = document.getElementById(`brush-${val}`);
+            if (activeBtn) activeBtn.classList.add('ring-2', 'ring-amber-400');
+        }
+
+        function handleCellEdit(r, c) {
+            if (!currentUser || currentUser.role !== 'ADMIN' || isAnimating || isGameOver) return;
+            if (r === 0 || r === gridSize - 1 || c === 0 || c === gridSize - 1) {
+                showToast('ไม่สามารถแก้ไขขอบนอกสุดของ 2D Array ได้', 'warning');
+                return;
+            }
+            if ((r === playerPos.row && c === playerPos.col) || (r === goalPos.row && c === goalPos.col)) {
+                showToast('ไม่สามารถเขียนทับตำแหน่งผู้เล่น (2) หรือประตูทางออก (3) ได้', 'warning');
+                return;
+            }
+
+            maze[r][c] = activeEditorBrush;
+            clearPathVisualization(false);
+            renderArrayInspector();
+            logAlgorithm(`Edited maze[${r}][${c}] = ${activeEditorBrush}`);
+        }
+
+        async function runPathfindingVisualizer() {
+            if (isAnimating || isGameOver) return;
+            const algo = document.getElementById('pathAlgoSelect').value;
+            isAnimating = true;
+            document.getElementById('solvePathBtn').disabled = true;
+
+            let targetPos = goalPos;
+            if (!hasKey) {
+                const keyCell = findCellWithValue(CELL_KEY);
+                if (keyCell) targetPos = keyCell;
+            }
+
+            const result = algo === 'bfs' ? computeBFS(playerPos, targetPos) : computeAStar(playerPos, targetPos);
+            exploredNodes = [];
+            solutionPath = [];
+
+            const stepDelay = gridSize === 11 ? 14 : gridSize === 17 ? 7 : 3;
+            for (let i = 0; i < result.visitedOrder.length; i++) {
+                exploredNodes.push(result.visitedOrder[i]);
+                if (i % 2 === 0 || i === result.visitedOrder.length - 1) {
+                    await new Promise(res => setTimeout(res, stepDelay));
+                }
+            }
+
+            solutionPath = result.path;
+            renderArrayInspector();
+
+            isAnimating = false;
+            document.getElementById('solvePathBtn').disabled = false;
+            document.getElementById('clearPathBtn').classList.remove('hidden');
+
+            if (solutionPath.length > 0) {
+                logAlgorithm(`${algo.toUpperCase()}: Shortest path = ${solutionPath.length - 1} steps`);
+            } else {
+                showToast('ไม่พบเส้นทางที่เชื่อมต่อกัน!', 'danger');
+            }
+        }
+
+        function findCellWithValue(val) {
+            for (let r = 0; r < gridSize; r++) {
+                for (let c = 0; c < gridSize; c++) {
+                    if (maze[r][c] === val) return { row: r, col: c };
+                }
+            }
+            return null;
+        }
+
+        function computeBFS(start, target) {
+            const queue = [[start]];
+            const visited = Array.from({ length: gridSize }, () => Array(gridSize).fill(false));
+            visited[start.row][start.col] = true;
+            const visitedOrder = [];
+            const dirs = [{ dr: -1, dc: 0 }, { dr: 1, dc: 0 }, { dr: 0, dc: -1 }, { dr: 0, dc: 1 }];
+
+            while (queue.length > 0) {
+                const path = queue.shift();
+                const curr = path[path.length - 1];
+                visitedOrder.push(curr);
+
+                if (curr.row === target.row && curr.col === target.col) return { path, visitedOrder };
+
+                for (const { dr, dc } of dirs) {
+                    const nr = curr.row + dr;
+                    const nc = curr.col + dc;
+                    if (nr >= 0 && nr < gridSize && nc >= 0 && nc < gridSize && !visited[nr][nc] && maze[nr][nc] !== CELL_WALL) {
+                        visited[nr][nc] = true;
+                        queue.push([...path, { row: nr, col: nc }]);
+                    }
+                }
+            }
+            return { path: [], visitedOrder };
+        }
+
+        function computeAStar(start, target) {
+            const openSet = [{ pos: start, g: 0, f: Math.abs(start.row - target.row) + Math.abs(start.col - target.col), path: [start] }];
+            const closedSet = Array.from({ length: gridSize }, () => Array(gridSize).fill(false));
+            const visitedOrder = [];
+            const dirs = [{ dr: -1, dc: 0 }, { dr: 1, dc: 0 }, { dr: 0, dc: -1 }, { dr: 0, dc: 1 }];
+
+            while (openSet.length > 0) {
+                openSet.sort((a, b) => a.f - b.f);
+                const current = openSet.shift();
+                const { row, col } = current.pos;
+
+                if (closedSet[row][col]) continue;
+                closedSet[row][col] = true;
+                visitedOrder.push(current.pos);
+
+                if (row === target.row && col === target.col) return { path: current.path, visitedOrder };
+
+                for (const { dr, dc } of dirs) {
+                    const nr = row + dr;
+                    const nc = col + dc;
+                    if (nr >= 0 && nr < gridSize && nc >= 0 && nc < gridSize && !closedSet[nr][nc] && maze[nr][nc] !== CELL_WALL) {
+                        const gScore = current.g + 1;
+                        const hScore = Math.abs(nr - target.row) + Math.abs(nc - target.col);
+                        openSet.push({
+                            pos: { row: nr, col: nc },
+                            g: gScore,
+                            f: gScore + hScore,
+                            path: [...current.path, { row: nr, col: nc }]
+                        });
+                    }
+                }
+            }
+            return { path: [], visitedOrder };
+        }
+
+        function clearPathVisualization(redraw = true) {
+            exploredNodes = [];
+            solutionPath = [];
+            document.getElementById('clearPathBtn').classList.add('hidden');
+            if (redraw) renderArrayInspector();
+        }
+
+        function renderArrayInspector() {
+            const solutionSet = new Set(solutionPath.map(p => `${p.row},${p.col}`));
+            arrayGridContainer.style.gridTemplateColumns = `repeat(${gridSize}, minmax(0, 1fr))`;
+
+            let cellClassSize = 'w-6 h-6 text-xs';
+            if (gridSize === 17) cellClassSize = 'w-[19px] h-[19px] text-[10px]';
+            if (gridSize === 23) cellClassSize = 'w-[15px] h-[15px] text-[9px]';
+
+            let html = '';
+            for (let r = 0; r < gridSize; r++) {
+                for (let c = 0; c < gridSize; c++) {
+                    const val = maze[r][c];
+                    let colorClasses = 'bg-white text-slate-400 border border-slate-100 hover:bg-sky-50';
+                    let extraClass = '';
+
+                    if (val === CELL_WALL) colorClasses = 'bg-emerald-200/80 text-emerald-900 font-bold';
+                    else if (val === CELL_PLAYER) {
+                        colorClasses = 'bg-amber-400 text-slate-900 font-bold';
+                        extraClass = 'player-active';
+                    } else if (val === CELL_GOAL) colorClasses = hasKey ? 'bg-emerald-500 text-white font-bold' : 'bg-rose-400 text-white font-bold';
+                    else if (val === CELL_VISITED) colorClasses = 'bg-amber-100 text-amber-700';
+                    else if (val === CELL_COIN) colorClasses = 'bg-yellow-200 text-yellow-800 font-bold';
+                    else if (val === CELL_KEY) colorClasses = 'bg-orange-200 text-orange-800 font-bold';
+                    else if (val === CELL_TRAP) colorClasses = 'bg-rose-200 text-rose-800 font-bold';
+                    else if (val === CELL_HEART) colorClasses = 'bg-pink-200 text-pink-800 font-bold';
+                    else if (solutionSet.has(`${r},${c}`)) colorClasses = 'bg-sky-200 text-sky-800 font-bold';
+
+                    html += `<div onclick="handleCellEdit(${r}, ${c})" title="maze[${r}][${c}] = ${val}" class="matrix-cell ${cellClassSize} ${colorClasses} ${extraClass} rounded-[4px] flex items-center justify-center cursor-pointer">${val}</div>`;
+                }
+            }
+            arrayGridContainer.innerHTML = html;
+            document.getElementById('currentCellBadge').textContent = `Player: [${playerPos.row}][${playerPos.col}] = 2`;
+        }
+
+        function updateAllHUD() {
+            let heartsHtml = '';
+            for (let i = 0; i < maxHp; i++) {
+                if (i < hp) {
+                    const isBonusHeart = i >= BASE_STARTING_HP;
+                    heartsHtml += `<i class="fa-solid fa-heart ${isBonusHeart ? 'text-pink-500 drop-shadow-xs' : 'text-rose-500'}"></i>`;
+                } else {
+                    heartsHtml += `<i class="fa-regular fa-heart text-slate-300"></i>`;
+                }
+            }
+            document.getElementById('hpDisplay').innerHTML = heartsHtml;
+            document.getElementById('hpNumericBadge').textContent = `${hp}/${maxHp}`;
+
+            const keyEl = document.getElementById('keyStatusDisplay');
+            if (hasKey) {
+                keyEl.className = 'text-xs font-bold text-emerald-600 flex items-center gap-1';
+                keyEl.innerHTML = `<i class="fa-solid fa-key"></i> มีกุญแจแล้ว`;
+            } else {
+                keyEl.className = 'text-xs font-bold text-rose-500 flex items-center gap-1';
+                keyEl.innerHTML = `<i class="fa-solid fa-lock"></i> ยังไม่มี`;
+            }
+
+            document.getElementById('scoreDisplay').textContent = score;
+            document.getElementById('stepsDisplay').textContent = steps;
+            document.getElementById('undoCount').textContent = moveHistoryStack.length;
+            document.getElementById('undoBtn').disabled = moveHistoryStack.length === 0 || isGameOver;
+        }
+
+        function resetPlayerState(cfg) {
+            hp = BASE_STARTING_HP;
+            maxHp = BASE_STARTING_HP;
+            hasKey = false;
+            score = 0;
+            steps = 0;
+            moveHistoryStack = [];
+            secondsCounter = cfg.startSeconds;
+            document.getElementById('timerLabel').textContent = cfg.timeAttack ? 'TIME LEFT' : 'TIME';
+            document.getElementById('timerDisplay').textContent = formatTime(secondsCounter);
+            if (timerInterval) clearInterval(timerInterval);
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                if (isGameOver || isAnimating || !currentUser || !isPlayingScreenActive) return;
+                if (isTimeAttack) {
+                    secondsCounter--;
+                    document.getElementById('timerDisplay').textContent = formatTime(Math.max(0, secondsCounter));
+                    if (secondsCounter <= 0) finishGame(false, 'หมดเวลาแล้ว! ลองท้าทายโหมดยากอีกครั้งนะ');
+                } else {
+                    secondsCounter++;
+                    document.getElementById('timerDisplay').textContent = formatTime(secondsCounter);
+                }
+            }, 1000);
+        }
+
+        function finishGame(isWin, description) {
+            isGameOver = true;
+            clearInterval(timerInterval);
+
+            if (isWin) {
+                updateUserHighScore(score);
+            }
+
+            const card = document.getElementById('endModalCard');
+            const icon = document.getElementById('endModalIcon');
+            const title = document.getElementById('endModalTitle');
+
+            if (isWin) {
+                card.className = 'bg-white border-4 border-emerald-300 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl';
+                icon.className = 'w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-500 flex items-center justify-center text-3xl mx-auto mb-3';
+                icon.innerHTML = `<i class="fa-solid fa-trophy"></i>`;
+                title.textContent = 'ยอดเยี่ยม! หลบหนีสำเร็จ';
+            } else {
+                card.className = 'bg-white border-4 border-rose-300 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl';
+                icon.className = 'w-16 h-16 rounded-2xl bg-rose-100 text-rose-500 flex items-center justify-center text-3xl mx-auto mb-3';
+                icon.innerHTML = `<i class="fa-solid fa-heart-crack"></i>`;
+                title.textContent = 'จบเกม! ลองใหม่อีกครั้ง';
+            }
+
+            document.getElementById('endModalDesc').textContent = description;
+            document.getElementById('endScore').textContent = score;
+            document.getElementById('endSteps').textContent = steps;
+            document.getElementById('endTime').textContent = formatTime(Math.max(0, secondsCounter));
+            updateAllHUD();
+
+            setTimeout(() => toggleModal('endGameModal', true), 280);
+        }
+
+        function copyArrayCode() {
+            let code = `int maze[${gridSize}][${gridSize}] = {\n`;
+            for (let r = 0; r < gridSize; r++) {
+                code += `    { ${maze[r].join(', ')} }${r < gridSize - 1 ? ',' : ''}\n`;
+            }
+            code += `};`;
+
+            const ta = document.createElement('textarea');
+            ta.value = code;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('คัดลอกโค้ด 2D Array ลงคลิปบอร์ดแล้ว!');
+        }
+
+        function formatTime(sec) {
+            const m = String(Math.floor(sec / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function logAlgorithm(msg) {
+            const el = document.getElementById('algoLogText');
+            if (el) el.textContent = msg;
+        }
+
+        function toggleModal(id, show) {
+            const el = document.getElementById(id);
+            if (show) {
+                el.classList.remove('hidden');
+                el.classList.add('flex');
+            } else {
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+            }
+        }
+
+        let toastTimer;
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toastNotification');
+            const icon = document.getElementById('toastIcon');
+            document.getElementById('toastMessage').textContent = msg;
+
+            if (type === 'danger') icon.className = 'fa-solid fa-triangle-exclamation text-rose-500 text-lg';
+            else if (type === 'warning') icon.className = 'fa-solid fa-circle-exclamation text-amber-500 text-lg';
+            else icon.className = 'fa-solid fa-circle-check text-emerald-500 text-lg';
+
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 2400);
+        }
+
+        function resizeCanvas() {
+            const wrapper = document.getElementById('canvasWrapper');
+            if (!wrapper) return;
+            const rect = wrapper.getBoundingClientRect();
+            const size = Math.floor(rect.width - 20);
+            if (size > 0) {
+                canvas.width = size;
+                canvas.height = size;
+            }
+        }
+
+        // รองรับการกดปุ่มคีย์บอร์ดทั้งกดทีละครั้งและกดค้าง
+        window.addEventListener('keydown', (e) => {
+            if (!currentUser || !isPlayingScreenActive) return;
+            const key = e.key.toLowerCase();
+            if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(key)) {
+                e.preventDefault();
+            }
+            if (['arrowup', 'w', 'arrowdown', 's', 'arrowleft', 'a', 'arrowright', 'd'].includes(key)) {
+                if (!heldKeys.has(key)) {
+                    heldKeys.add(key);
+                    lastMoveTimestamp = performance.now();
+                    if (key === 'arrowup' || key === 'w') movePlayer(-1, 0);
+                    else if (key === 'arrowdown' || key === 's') movePlayer(1, 0);
+                    else if (key === 'arrowleft' || key === 'a') movePlayer(0, -1);
+                    else if (key === 'arrowright' || key === 'd') movePlayer(0, 1);
+                }
+            } else if (key === 'z' && (e.ctrlKey || e.metaKey)) {
+                undoMove();
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            heldKeys.delete(e.key.toLowerCase());
+        });
+
+        window.addEventListener('blur', () => heldKeys.clear());
+
+        // ควบคุมด้วยการปัดหน้าจอ (Touch Swipe)
+        let touchStartX = 0, touchStartY = 0;
+        canvas.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+            touchStartY = e.changedTouches[0].screenY;
+        }, { passive: true });
+
+        canvas.addEventListener('touchend', (e) => {
+            const dx = e.changedTouches[0].screenX - touchStartX;
+            const dy = e.changedTouches[0].screenY - touchStartY;
+            if (Math.abs(dx) < 20 && Math.abs(dy) < 20) return;
+            if (Math.abs(dx) > Math.abs(dy)) movePlayer(0, dx > 0 ? 1 : -1);
+            else movePlayer(dy > 0 ? 1 : -1, 0);
+        }, { passive: true });
+
+        window.addEventListener('resize', resizeCanvas);
+        window.onload = () => {
+            initDefaultAccounts();
+            requestAnimationFrame(gameRenderLoop);
+        };
+    </script>
+</body>
+</html>
